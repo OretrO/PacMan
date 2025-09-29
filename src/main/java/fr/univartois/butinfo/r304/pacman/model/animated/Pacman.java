@@ -29,7 +29,7 @@ public class Pacman extends AbstractAnimated {
      * @param game Le jeu dans lequel Pac-Man évolue.
      * @param xPosition La position initiale en X.
      * @param yPosition La position initiale en Y.
-     * @param sprite L’image représentant Pac-Man.
+     * @param sprite L'image représentant Pac-Man.
      */
     public Pacman(PacmanGame game, double xPosition, double yPosition, Sprite sprite) {
         super(game, xPosition, yPosition, sprite);
@@ -39,6 +39,9 @@ public class Pacman extends AbstractAnimated {
      * Gestion des vies et du score
      * ========================== */
 
+    /**
+     * Fait perdre une vie à Pac-Man.
+     */
     public void loseLife() {
         lives.set(lives.get() - 1);
         if (lives.get() <= 0) {
@@ -46,14 +49,29 @@ public class Pacman extends AbstractAnimated {
         }
     }
 
+    /**
+     * Ajoute des points au score de Pac-Man.
+     *
+     * @param points Le nombre de points à ajouter.
+     */
     public void addScore(int points) {
         score.set(score.get() + points);
     }
 
+    /**
+     * Donne la propriété du nombre de vies.
+     *
+     * @return La propriété du nombre de vies.
+     */
     public IntegerProperty livesProperty() {
         return lives;
     }
 
+    /**
+     * Donne la propriété du score.
+     *
+     * @return La propriété du score.
+     */
     public IntegerProperty scoreProperty() {
         return score;
     }
@@ -64,12 +82,13 @@ public class Pacman extends AbstractAnimated {
 
     @Override
     public ObjectBinding<Image> imageProperty() {
+        // TODO: Retourner le binding approprié pour l'animation de Pac-Man
         return null;
     }
 
     @Override
     public void setDestroyed(boolean destroyed) {
-
+        // Pac-Man n'est pas détruit de manière classique
     }
 
     @Override
@@ -79,7 +98,7 @@ public class Pacman extends AbstractAnimated {
 
     @Override
     public void onCreation() {
-        // Initialisation si besoin (par ex. vitesse de départ)
+        // Initialisation de la vitesse de départ
         this.setHorizontalSpeed(0);
         this.setVerticalSpeed(0);
     }
@@ -91,12 +110,28 @@ public class Pacman extends AbstractAnimated {
 
     @Override
     public void onCollisionWith(IAnimated other) {
-        // Gestion des collisions avec les autres entités
-        if (other instanceof Ghost) {
-            loseLife();
-        } else if (other instanceof PacGum pacGomme) {
-            pacGomme.consume();
+        // Utilisation du pattern de double dispatch
+        other.onCollisionWithPacMan(this);
+    }
+
+    @Override
+    public void onCollisionWithPacMan(Pacman pacman) {
+        // Pac-Man n'entre pas en collision avec lui-même
+    }
+
+    @Override
+    public void onCollisionWithGhost(Ghost ghost) {
+        // Cette méthode est appelée quand un fantôme entre en collision avec Pac-Man
+        loseLife();
+    }
+
+    @Override
+    public void onCollisionWithPacGum(PacGum pacGum) {
+        // Cette méthode est appelée quand une pac-gomme entre en collision avec Pac-Man
+        if (!pacGum.isDestroyed()) {
+            pacGum.setDestroyed(true);
             addScore(10);
+            game.pacGumEaten(pacGum);
         }
     }
 
