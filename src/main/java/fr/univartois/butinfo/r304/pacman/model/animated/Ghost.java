@@ -4,10 +4,11 @@ import fr.univartois.butinfo.r304.pacman.model.IAnimated;
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
 import javafx.beans.binding.ObjectBinding;
 import javafx.scene.image.Image;
-import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import fr.univartois.butinfo.r304.pacman.view.SpriteStore;
 
-public class fantome extends AbstractAnimated{
+import java.util.Random;
+
+public class Ghost extends AbstractAnimated{
 
     public enum CouleurFantome {
         ROUGE("rouge"), ROSE("rose"), BLEU("bleu"), ORANGE("orange");
@@ -18,12 +19,16 @@ public class fantome extends AbstractAnimated{
 
     private final CouleurFantome couleur;
 
-    // Attributs pour mémoriser la position d'origine
     private final double originX;
     private final double originY;
     private boolean destroyed = false;
 
-    public fantome(PacmanGame game, double x, double y, CouleurFantome couleur) {
+    private static final long DELAI_CHANGEMENT_DIRECTION = 3000;
+    private long tempsDepuisDernierChangement = 0;
+    private static final double VITESSE = 10.0;
+    private static final Random RANDOM = new Random();
+
+    public Ghost(PacmanGame game, double x, double y, CouleurFantome couleur) {
         super(game, x, y, new SpriteStore().getSprite("fantome-" + couleur.getNom()));
         this.couleur = couleur;
         this.originX = x;
@@ -69,15 +74,18 @@ public class fantome extends AbstractAnimated{
 
     @Override
     public boolean onStep(long timeDelta) {
-        // Déplacement ou comportement spécifique du fantôme à chaque tick
-        // Par défaut, on délègue au parent si besoin
-        return false;
-    }
-
-    @Override
-    public boolean isCollidingWith(IAnimated other) {
-        // Utilise la méthode du parent ou une logique spécifique
-        return super.getSprite().intersects(other.getSprite());
+        tempsDepuisDernierChangement += timeDelta;
+        if (tempsDepuisDernierChangement >= DELAI_CHANGEMENT_DIRECTION) {
+            if (RANDOM.nextBoolean()) {
+                setHorizontalSpeed(VITESSE * (RANDOM.nextBoolean() ? 1 : -1));
+                setVerticalSpeed(0);
+            } else {
+                setHorizontalSpeed(0);
+                setVerticalSpeed(VITESSE * (RANDOM.nextBoolean() ? 1 : -1));
+            }
+            tempsDepuisDernierChangement = 0;
+        }
+        return super.onStep(timeDelta);
     }
 
     @Override
@@ -97,6 +105,6 @@ public class fantome extends AbstractAnimated{
 
     @Override
     public ObjectBinding<Image> imageProperty() {
-        return super.imageProperty();
+        return sprite.get().imageProperty();
     }
 }
