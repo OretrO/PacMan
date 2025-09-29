@@ -29,7 +29,7 @@ public class PacGum extends AbstractAnimated {
 
     @Override
     public void onCreation() {
-        game.addPacGum(this):
+        game.addPacGum(this);
 
     }
 
