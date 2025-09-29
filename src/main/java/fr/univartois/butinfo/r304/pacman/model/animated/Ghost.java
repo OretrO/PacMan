@@ -90,17 +90,17 @@ public class Ghost extends AbstractAnimated{
 
     @Override
     public void onCollisionWith(IAnimated other) {
-        // Collision avec Pac-Man gérée ailleurs, rien à faire ici
+
     }
 
     @Override
     public void onDespawn() {
-        // Nettoyage ou réinitialisation si besoin
+
     }
 
     @Override
     public void onDestruction() {
-        // Actions à la destruction du fantôme
+
     }
 
     @Override
