@@ -31,7 +31,7 @@ import javafx.scene.image.Image;
  *
  * @version 0.1.0
  */
-public interface IAnimated {
+public interface IAnimated<Ghost, PacMan, PacGum> {
 
     /**
      * Donne la largeur de cet objet animé.
@@ -240,5 +240,26 @@ public interface IAnimated {
      * @return L'objet réel.
      */
     IAnimated self();
+
+    /**
+     * Gère la collision entre cet objet animé et un {@link PacMan}.
+     *
+     * @param pacMan Le {@link PacMan} avec lequel cet objet est entré en collision.
+     */
+    void onCollisionWithPacMan(PacMan pacMan);
+
+    /**
+     * Gère la collision entre cet objet animé et un {@link Ghost}.
+     *
+     * @param ghost Le {@link Ghost} avec lequel cet objet est entré en collision.
+     */
+    void onCollisionWithGhost(Ghost ghost);
+
+    /**
+     * Gère la collision entre cet objet animé et un {@link PacGum}.
+     *
+     * @param pacGum Le {@link PacGum} avec lequel cet objet est entré en collision.
+     */
+    void onCollisionWithPacGum(PacGum pacGum);
 
 }

@@ -8,4 +8,4 @@ plugins {
 }
 
 // Le nom du projet.
-rootProject.name = 'projet-2025-2026'
+rootProject.name = 'PacManMTN'
