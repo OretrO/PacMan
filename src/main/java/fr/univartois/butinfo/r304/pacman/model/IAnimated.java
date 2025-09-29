@@ -16,6 +16,9 @@
 
 package fr.univartois.butinfo.r304.pacman.model;
 
+import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
+import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
+import fr.univartois.butinfo.r304.pacman.model.animated.PacGum;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import javafx.beans.binding.ObjectBinding;
 import javafx.beans.property.BooleanProperty;
@@ -240,5 +243,27 @@ public interface IAnimated {
      * @return L'objet réel.
      */
     IAnimated self();
+
+    /**
+     * Gère la collision entre cet objet animé et un {@link PacMan}.
+     *
+     * @param pacMan Le {@link PacMan} avec lequel cet objet est entré en collision.
+     */
+    void onCollisionWithPacMan(PacMan pacMan);
+
+    /**
+     * Gère la collision entre cet objet animé et un {@link Ghost}.
+     *
+     * @param ghost Le {@link Ghost} avec lequel cet objet est entré en collision.
+     */
+    void onCollisionWithGhost(Ghost ghost);
+
+    /**
+     * Gère la collision entre cet objet animé et un {@link PacGum}.
+     *
+     * @param pacGum Le {@link PacGum} avec lequel cet objet est entré en collision.
+     */
+    void onCollisionWithPacGum(PacGum pacGum);
+
 
 }
