@@ -15,7 +15,7 @@
  */
 
 package fr.univartois.butinfo.r304.pacman.model;
-import fr.univartois.butinfo.r304.pacman.model.animated.Pacman;
+import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
 
 
 import java.util.List;
@@ -71,7 +71,7 @@ public final class PacmanGame {
      * Le personnage du joueur.
      */
     // TODO Adaptez le type de cet attribut pour correspondre à votre implémentation.
-    private Pacman player;
+    private PacMan player;
 
     /**
      * Le nombre de fantômes initialement dans le jeu.
@@ -182,7 +182,7 @@ public final class PacmanGame {
 
         // On crée le joueur sur la carte.
         Sprite pacmanSprite = spriteStore.getSprite("sprites/pacman.png");
-        player = new Pacman(this, 0, 0, pacmanSprite);
+        player = new PacMan(this, 0, 0, pacmanSprite);
         animatedObjects.add(player);
         spawnAnimated(player);
 
