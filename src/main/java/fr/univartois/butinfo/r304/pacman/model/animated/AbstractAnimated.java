@@ -388,4 +388,19 @@ public abstract class AbstractAnimated implements IAnimated {
         return false;
     }
 
+    @Override
+    public void onCollisionWithPacMan(PacMan pacMan) {
+        // Par défaut, ne fait rien
+    }
+
+    @Override
+    public void onCollisionWithGhost(Ghost ghost) {
+        // Par défaut, ne fait rien
+    }
+
+    @Override
+    public void onCollisionWithPacGum(PacGum pacGum) {
+        // Par défaut, ne fait rien
+    }
+
 }
