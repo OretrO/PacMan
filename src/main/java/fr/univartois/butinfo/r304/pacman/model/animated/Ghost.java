@@ -4,10 +4,9 @@ import fr.univartois.butinfo.r304.pacman.model.IAnimated;
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
 import javafx.beans.binding.ObjectBinding;
 import javafx.scene.image.Image;
-import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import fr.univartois.butinfo.r304.pacman.view.SpriteStore;
 
-public class fantome extends AbstractAnimated{
+public class Ghost extends AbstractAnimated{
 
     public enum CouleurFantome {
         ROUGE("rouge"), ROSE("rose"), BLEU("bleu"), ORANGE("orange");
@@ -18,7 +17,7 @@ public class fantome extends AbstractAnimated{
 
     private final CouleurFantome couleur;
 
-    public fantome(PacmanGame game, double x, double y, CouleurFantome couleur) {
+    public Ghost(PacmanGame game, double x, double y, CouleurFantome couleur) {
         super(game, x, y, new SpriteStore().getSprite("fantome-" + couleur.getNom()));
         this.couleur = couleur;
     }

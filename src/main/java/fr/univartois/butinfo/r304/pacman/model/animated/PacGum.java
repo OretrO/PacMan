@@ -56,8 +56,8 @@ public class PacGum extends AbstractAnimated {
     @Override
     public void onCollisionWithPacMan(PacMan pacMan) {
         if (!isDestroyed()) {
-            setDestroyed(true);
             game.pacGumEaten(this); // Méthode à implémenter dans PacmanGame si elle n'existe pas
+            setDestroyed(true);
         }
     }
 
