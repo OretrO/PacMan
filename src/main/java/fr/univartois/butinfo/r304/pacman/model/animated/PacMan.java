@@ -11,7 +11,7 @@ import javafx.scene.image.Image;
 /**
  * La classe Pacman représente le joueur contrôlé dans le jeu.
  */
-public class Pacman extends AbstractAnimated {
+public class PacMan extends AbstractAnimated {
 
     /**
      * Le nombre de vies de Pac-Man.
@@ -31,7 +31,7 @@ public class Pacman extends AbstractAnimated {
      * @param yPosition La position initiale en Y.
      * @param sprite L'image représentant Pac-Man.
      */
-    public Pacman(PacmanGame game, double xPosition, double yPosition, Sprite sprite) {
+    public PacMan(PacmanGame game, double xPosition, double yPosition, Sprite sprite) {
         super(game, xPosition, yPosition, sprite);
     }
 
@@ -131,7 +131,7 @@ public class Pacman extends AbstractAnimated {
         if (!pacGum.isDestroyed()) {
             pacGum.setDestroyed(true);
             addScore(10);
-            game.pacGumEaten(pacGum);
+            game.PacGumEaten(pacGum);
         }
     }
 

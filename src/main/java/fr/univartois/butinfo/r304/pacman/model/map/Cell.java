@@ -186,4 +186,8 @@ public final class Cell {
         wallProperty.set(cell.getWall());
     }
 
+    public void setWall(Wall wall) {
+        this.wallProperty.set(wall);
+        this.spriteProperty.set(wall.getSprite());
+    }
 }
