@@ -15,6 +15,8 @@
  */
 
 package fr.univartois.butinfo.r304.pacman.model;
+import fr.univartois.butinfo.r304.pacman.model.animated.Pacman;
+
 
 import java.util.List;
 import java.util.Random;
@@ -69,7 +71,7 @@ public final class PacmanGame {
      * Le personnage du joueur.
      */
     // TODO Adaptez le type de cet attribut pour correspondre à votre implémentation.
-    private IAnimated player;
+    private Pacman player;
 
     /**
      * Le nombre de fantômes initialement dans le jeu.
@@ -179,7 +181,8 @@ public final class PacmanGame {
         clearAnimated();
 
         // TODO On crée le joueur sur la carte.
-        player = null;
+        Sprite pacmanSprite = spriteStore.getSprite("sprites/pacman.png");
+        player = new Pacman(this, 0, 0, pacmanSprite);
         animatedObjects.add(player);
         spawnAnimated(player);
 
@@ -188,156 +191,159 @@ public final class PacmanGame {
         for (int i = 0; i < nbGhosts; i++) {
             // TODO Créez un fantôme en utilisant votre implémentation.
             IAnimated ghost = null;
-            ghost.setHorizontalSpeed(DEFAULT_SPEED * 0.8);
-            animatedObjects.add(ghost);
-            spawnAnimated(ghost);
+            if (ghost != null) {
+                ghost.setHorizontalSpeed(DEFAULT_SPEED * 0.8);
+                animatedObjects.add(ghost);
+                spawnAnimated(ghost);
+            }
         }
-    }
 
-    /**
-     * Initialise les statistiques de cette partie.
-     */
-    private void initStatistics() {
-        // TODO Lier les propriétés du joueur avec celles du contrôleur.
-        controller.bindLife(null);
-        controller.bindScore(null);
-    }
-
-    /**
-     * Fait apparaître un objet animé sur la carte du jeu.
-     *
-     * @param animated L'objet à faire apparaître.
-     */
-    private void spawnAnimated(IAnimated animated) {
-        List<Cell> spawnableCells = gameMap.getEmptyCells();
-        if (!spawnableCells.isEmpty()) {
-            Cell cell = spawnableCells.get(RANDOM.nextInt(spawnableCells.size()));
-            animated.setX(cell.getColumn() * spriteStore.getSpriteSize());
-            animated.setY(cell.getRow() * spriteStore.getSpriteSize());
-            addAnimated(animated);
+        /**
+         * Initialise les statistiques de cette partie.
+         */
+        private void initStatistics() {
+            controller.bindLife(player.livesProperty());
+            controller.bindScore(player.scoreProperty());
         }
-    }
 
-    /**
-     * Déplace le personnage du joueur vers le haut.
-     */
-    public void moveUp() {
-        stopMoving();
-        player.setVerticalSpeed(-DEFAULT_SPEED);
-    }
 
-    /**
-     * Déplace le personnage du joueur vers la droite.
-     */
-    public void moveRight() {
-        stopMoving();
-        player.setHorizontalSpeed(DEFAULT_SPEED);
-    }
-
-    /**
-     * Déplace le personnage du joueur vers le bas.
-     */
-    public void moveDown() {
-        stopMoving();
-        player.setVerticalSpeed(DEFAULT_SPEED);
-    }
-
-    /**
-     * Déplace le personnage du joueur vers la gauche.
-     */
-    public void moveLeft() {
-        stopMoving();
-        player.setHorizontalSpeed(-DEFAULT_SPEED);
-    }
-
-    /**
-     * Arrête le déplacement du joueur.
-     */
-    public void stopMoving() {
-        player.setVerticalSpeed(0);
-        player.setHorizontalSpeed(0);
-    }
-
-    /**
-     * Récupére la cellule correspondant à la position d'un objet mobile.
-     * Il s'agit de la cellule sur laquelle l'objet en question occupe le plus de place.
-     *
-     * @param animated L'objet mobile dont la cellule doit être récupérée.
-     *
-     * @return La cellule occupée par l'objet mobile.
-     */
-    private Cell getCellOf(IAnimated animated) {
-        // On commence par récupérer la position du centre de l'objet.
-        int midX = animated.getX() + (animated.getWidth() / 2);
-        int midY = animated.getY() + (animated.getHeight() / 2);
-        return getCellAt(midX, midY);
-    }
-
-    /**
-     * Donne la cellule à la position donnée sur la carte.
-     *
-     * @param x La position en x de la cellule.
-     * @param y La position en y de la cellule.
-     *
-     * @return La cellule à la position donnée.
-     */
-    public Cell getCellAt(int x, int y) {
-        // On traduit cette position en position dans la carte.
-        int row = y / spriteStore.getSpriteSize();
-        int column = x / spriteStore.getSpriteSize();
-
-        // On récupère enfin la cellule à cette position dans la carte.
-        return gameMap.getAt(row, column);
-    }
-
-    /**
-     * Ajoute un objet animé dans le jeu.
-     *
-     * @param object L'objet à ajouter.
-     */
-    public void addAnimated(IAnimated object) {
-        animatedObjects.add(object);
-        controller.addAnimated(object);
-        object.onSpawn();
-    }
-
-    /**
-     * Supprime un objet animé dans le jeu.
-     *
-     * @param object L'objet à supprimer.
-     */
-    public void removeAnimated(IAnimated object) {
-        animatedObjects.remove(object);
-        object.onDespawn();
-        object.onDestruction();
-    }
-
-    /**
-     * Supprime tous les objets animé dans le jeu.
-     */
-    private void clearAnimated() {
-        for (IAnimated animated : animatedObjects) {
-            animated.onDespawn();
-            animated.onDestruction();
+        /**
+         * Fait apparaître un objet animé sur la carte du jeu.
+         *
+         * @param animated L'objet à faire apparaître.
+         */
+        private void spawnAnimated(IAnimated animated) {
+            List<Cell> spawnableCells = gameMap.getEmptyCells();
+            if (!spawnableCells.isEmpty()) {
+                Cell cell = spawnableCells.get(RANDOM.nextInt(spawnableCells.size()));
+                animated.setX(cell.getColumn() * spriteStore.getSpriteSize());
+                animated.setY(cell.getRow() * spriteStore.getSpriteSize());
+                addAnimated(animated);
+            }
         }
-        animatedObjects.clear();
+
+        /**
+         * Déplace le personnage du joueur vers le haut.
+         */
+        public void moveUp() {
+            stopMoving();
+            player.setVerticalSpeed(-DEFAULT_SPEED);
+        }
+
+        /**
+         * Déplace le personnage du joueur vers la droite.
+         */
+        public void moveRight() {
+            stopMoving();
+            player.setHorizontalSpeed(DEFAULT_SPEED);
+        }
+
+        /**
+         * Déplace le personnage du joueur vers le bas.
+         */
+        public void moveDown() {
+            stopMoving();
+            player.setVerticalSpeed(DEFAULT_SPEED);
+        }
+
+        /**
+         * Déplace le personnage du joueur vers la gauche.
+         */
+        public void moveLeft() {
+            stopMoving();
+            player.setHorizontalSpeed(-DEFAULT_SPEED);
+        }
+
+        /**
+         * Arrête le déplacement du joueur.
+         */
+        public void stopMoving() {
+            player.setVerticalSpeed(0);
+            player.setHorizontalSpeed(0);
+        }
+
+        /**
+         * Récupére la cellule correspondant à la position d'un objet mobile.
+         * Il s'agit de la cellule sur laquelle l'objet en question occupe le plus de place.
+         *
+         * @param animated L'objet mobile dont la cellule doit être récupérée.
+         *
+         * @return La cellule occupée par l'objet mobile.
+         */
+        private Cell getCellOf(IAnimated animated) {
+            // On commence par récupérer la position du centre de l'objet.
+            int midX = animated.getX() + (animated.getWidth() / 2);
+            int midY = animated.getY() + (animated.getHeight() / 2);
+            return getCellAt(midX, midY);
+        }
+
+        /**
+         * Donne la cellule à la position donnée sur la carte.
+         *
+         * @param x La position en x de la cellule.
+         * @param y La position en y de la cellule.
+         *
+         * @return La cellule à la position donnée.
+         */
+        public Cell getCellAt(int x, int y) {
+            // On traduit cette position en position dans la carte.
+            int row = y / spriteStore.getSpriteSize();
+            int column = x / spriteStore.getSpriteSize();
+
+            // On récupère enfin la cellule à cette position dans la carte.
+            return gameMap.getAt(row, column);
+        }
+
+        /**
+         * Ajoute un objet animé dans le jeu.
+         *
+         * @param object L'objet à ajouter.
+         */
+        public void addAnimated(IAnimated object) {
+            animatedObjects.add(object);
+            controller.addAnimated(object);
+            object.onSpawn();
+        }
+
+        /**
+         * Supprime un objet animé dans le jeu.
+         *
+         * @param object L'objet à supprimer.
+         */
+        public void removeAnimated(IAnimated object) {
+            animatedObjects.remove(object);
+            object.onDespawn();
+            object.onDestruction();
+        }
+
+        /**
+         * Supprime tous les objets animé dans le jeu.
+         */
+        private void clearAnimated() {
+            for (IAnimated animated : animatedObjects) {
+                animated.onDespawn();
+                animated.onDestruction();
+            }
+            animatedObjects.clear();
+        }
+
+        /**
+         * Termine la partie lorsque le joueur est tué.
+         */
+        public void playerIsDead() {
+            gameOver("YOU HAVE BEEN KILLED!");
+        }
+
+        /**
+         * Termine la partie en cours.
+         *
+         * @param message Le message indiquant le résultat de la partie.
+         */
+        private void gameOver(String message) {
+            animation.stop();
+            controller.gameOver(message);
+        }
+
     }
 
-    /**
-     * Termine la partie lorsque le joueur est tué.
-     */
-    public void playerIsDead() {
-        gameOver("YOU HAVE BEEN KILLED!");
-    }
 
-    /**
-     * Termine la partie en cours.
-     *
-     * @param message Le message indiquant le résultat de la partie.
-     */
-    private void gameOver(String message) {
-        animation.stop();
-        controller.gameOver(message);
-    }
-
-}
