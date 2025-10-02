@@ -47,7 +47,7 @@ public final class PacmanGame {
     /**
      * La vitesse de déplacement du joueur (en pixels/s).
      */
-    public static final int DEFAULT_SPEED = 75;
+    public static final int DEFAULT_SPEED = 150;
 
     /**
      * La largeur de la carte du jeu (en pixels).
@@ -81,6 +81,16 @@ public final class PacmanGame {
     private int nbGhosts;
 
     /**
+     * Le nombre de pac-gommes initialement dans le jeu.
+     */
+    private int nbGums;
+
+    /**
+     * La liste des objets mobiles du jeu.
+     */
+    private final List<IAnimated> movingObjects = new CopyOnWriteArrayList<>();
+
+    /**
      * La liste des objets animés du jeu.
      */
     private final List<IAnimated> animatedObjects = new CopyOnWriteArrayList<>();
@@ -88,7 +98,7 @@ public final class PacmanGame {
     /**
      * L'animation du jeu, qui s'assure que les différents objets évoluent.
      */
-    private final AnimationTimer animation = new GameAnimation(animatedObjects);
+    private final AnimationTimer animation = new GameAnimation(movingObjects, animatedObjects);
 
     /**
      * Le contrôleur du jeu.
@@ -121,9 +131,11 @@ public final class PacmanGame {
     }
 
     /**
-     * Donne l'instance de {@link ISpriteStore} permettant de créer les {@link Sprite} du jeu..
+     * Donne l'instance de {@link ISpriteStore} permettant de créer les {@link Sprite} du
+     * jeu.
      *
-     * @return L'instance de {@link ISpriteStore} permettant de créer les {@link Sprite} du jeu..
+     * @return L'instance de {@link ISpriteStore} permettant de créer les {@link Sprite}
+     *         du jeu.
      */
     public ISpriteStore getSpriteStore() {
         return spriteStore;
@@ -230,7 +242,7 @@ public final class PacmanGame {
             Cell cell = spawnableCells.get(RANDOM.nextInt(spawnableCells.size()));
             animated.setX(cell.getColumn() * spriteStore.getSpriteSize());
             animated.setY(cell.getRow() * spriteStore.getSpriteSize());
-            addAnimated(animated);
+            addMoving(animated);
         }
     }
 
@@ -305,6 +317,16 @@ public final class PacmanGame {
     }
 
     /**
+     * Ajoute un objet mobile dans le jeu.
+     *
+     * @param object L'objet à ajouter.
+     */
+    public void addMoving(IAnimated object) {
+        movingObjects.add(object);
+        addAnimated(object);
+    }
+
+    /**
      * Ajoute un objet animé dans le jeu.
      *
      * @param object L'objet à ajouter.
@@ -335,6 +357,20 @@ public final class PacmanGame {
             animated.onDestruction();
         }
         animatedObjects.clear();
+    }
+
+    /**
+     * Indique que le joueur a mangé une pac-gomme.
+     *
+     * @param gum La pac-gomme qui a été mangée.
+     */
+    public void pacGumEaten(IAnimated gum) {
+        nbGums--;
+        removeAnimated(gum);
+
+        if (nbGums <= 0) {
+            gameOver("YOU WIN!");
+        }
     }
 
     /**

@@ -64,6 +64,12 @@ public final class PacmanController implements IPacmanController {
     private Pane animatedPane;
 
     /**
+     * Le label affichant un message à l'utilisateur.
+     */
+    @FXML
+    private Label message;
+
+    /**
      * Le label affichant le score du joueur.
      */
     @FXML
@@ -76,27 +82,11 @@ public final class PacmanController implements IPacmanController {
     private Label life;
 
     /**
-     * Le label affichant un message à l'utilisateur.
-     */
-    @FXML
-    private Label message;
-
-    /**
      * Un booléen permettant de savoir si la partie a démarré.
      * Il permet de temporiser le démarrage du jeu, en attendant que l'utilisateur appuie
      * sur une touche de son clavier.
      */
     private boolean started = false;
-
-    /**
-     * Associe à ce contrôleur la fenêtre affichant le jeu.
-     *
-     * @param stage La fenêtre affichant le jeu.
-     */
-    public void setStage(Stage stage) {
-        this.stage = stage;
-        addKeyListeners();
-    }
 
     /*
      * (non-Javadoc)
@@ -108,6 +98,49 @@ public final class PacmanController implements IPacmanController {
     @Override
     public void setGame(PacmanGame game) {
         this.game = game;
+    }
+
+    /**
+     * Associe à ce contrôleur la fenêtre affichant le jeu.
+     *
+     * @param stage La fenêtre affichant le jeu.
+     */
+    public void setStage(Stage stage) {
+        this.stage = stage;
+        addKeyListeners();
+    }
+
+    /**
+     * Ajoute les écouteurs de touches pour le jeu.
+     */
+    private void addKeyListeners() {
+        // L'appui (bref) sur une touche permet dans un premier temps de lancer le jeu.
+        stage.addEventFilter(KeyEvent.KEY_TYPED, e -> {
+            if (!started) {
+                // La partie démarre à la première touche appuyée.
+                started = true;
+                message.setVisible(false);
+                game.start();
+            }
+        });
+
+        // Lorsque l'utilisateur appuie sur une flèche, on déplace son personnage.
+        stage.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+            if (started) {
+                if (e.getCode() == KeyCode.UP) {
+                    game.moveUp();
+
+                } else if (e.getCode() == KeyCode.LEFT) {
+                    game.moveLeft();
+
+                } else if (e.getCode() == KeyCode.DOWN) {
+                    game.moveDown();
+
+                } else if (e.getCode() == KeyCode.RIGHT) {
+                    game.moveRight();
+                }
+            }
+        });
     }
 
     /*
@@ -137,39 +170,6 @@ public final class PacmanController implements IPacmanController {
                 backgroundPane.add(view, column, row);
             }
         }
-    }
-
-    /**
-     * Ajoute les écouteurs de touches pour le jeu.
-     */
-    private void addKeyListeners() {
-        // L'appui (bref) sur une touche peut avoir plusieurs effets.
-        stage.addEventFilter(KeyEvent.KEY_TYPED, e -> {
-            if (!started) {
-                // La partie démarre à la première touche appuyée.
-                started = true;
-                message.setVisible(false);
-                game.start();
-            }
-        });
-
-        // Lorsque l'utilisateur appuie sur une flèche, on déplace son personnage.
-        stage.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
-            if (started) {
-                if (e.getCode() == KeyCode.UP) {
-                    game.moveUp();
-
-                } else if (e.getCode() == KeyCode.LEFT) {
-                    game.moveLeft();
-
-                } else if (e.getCode() == KeyCode.DOWN) {
-                    game.moveDown();
-
-                } else if (e.getCode() == KeyCode.RIGHT) {
-                    game.moveRight();
-                }
-            }
-        });
     }
 
     /*
