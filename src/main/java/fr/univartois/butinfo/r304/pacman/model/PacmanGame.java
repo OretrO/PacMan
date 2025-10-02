@@ -18,10 +18,12 @@ package fr.univartois.butinfo.r304.pacman.model;
 
 import fr.univartois.butinfo.r304.pacman.model.animated.PacGum;
 import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
+import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
 
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.Arrays;
 
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
 import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
@@ -198,20 +200,23 @@ public final class PacmanGame {
         clearAnimated();
 
         // On crée le joueur sur la carte.
-        Sprite pacmanSprite = spriteStore.getSprite("sprites/pacman.png");
+        // Utilise les images présentes dans resources/pacman (closed, half-open, open)
+        Sprite pacmanSprite = spriteStore.getSprite(4, Arrays.asList("pacman/closed", "pacman/half-open", "pacman/open"));
         player = new PacMan(this, 0, 0, pacmanSprite);
         animatedObjects.add(player);
         spawnAnimated(player);
 
         // On crée ensuite les fantômes sur la carte.
         for (int i = 0; i < nbGhosts; i++) {
-            // TODO Créez un fantôme en utilisant votre implémentation.
-            IAnimated ghost = null;
-            if (ghost != null) {
-                ghost.setHorizontalSpeed(DEFAULT_SPEED * 0.8);
-                animatedObjects.add(ghost);
-                spawnAnimated(ghost);
-            }
+            Ghost.CouleurFantome[] values = Ghost.CouleurFantome.values();
+            Ghost.CouleurFantome couleur = values[i % values.length];
+            Ghost ghost = new Ghost(this, 0, 0, couleur);
+            // vitesse initiale : déplacement horizontal aléatoire
+            double speed = DEFAULT_SPEED * 0.8 * (RANDOM.nextBoolean() ? 1 : -1);
+            ghost.setHorizontalSpeed(speed);
+            ghost.setVerticalSpeed(0);
+            animatedObjects.add(ghost);
+            spawnAnimated(ghost);
         }
 
         // Ajout des pac-gommes sur chaque case vide
@@ -322,8 +327,43 @@ public final class PacmanGame {
         nbGums--;
         removeAnimated(gum);
 
+        // Si le joueur existe, lui attribuer les points
+        if (player != null) {
+            player.addScore(10);
+        }
+
         if (nbGums <= 0) {
             gameOver("YOU WIN!");
         }
+    }
+
+    /**
+     * Termine la partie lorsque le joueur est tué.
+     */
+    public void playerIsDead() {
+        gameOver("YOU HAVE BEEN KILLED!");
+    }
+
+    /**
+     * Termine la partie en cours.
+     *
+     * @param message Le message indiquant le résultat de la partie.
+     */
+    private void gameOver(String message) {
+        animation.stop();
+        controller.gameOver(message);
+    }
+
+
+    public void removePacGum(PacGum pacGum) {
+        animatedObjects.remove(pacGum);
+        pacGum.onDespawn();
+        pacGum.onDestruction();
+    }
+
+    public void addPacGum(PacGum pacGum) {
+        animatedObjects.add(pacGum);
+        controller.addAnimated(pacGum);
+        pacGum.onSpawn();
     }
 }

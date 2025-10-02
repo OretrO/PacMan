@@ -3,8 +3,6 @@ package fr.univartois.butinfo.r304.pacman.model.animated;
 import fr.univartois.butinfo.r304.pacman.model.IAnimated;
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
-import javafx.beans.binding.ObjectBinding;
-import javafx.scene.image.Image;
 
 public class PacGum extends AbstractAnimated {
 
@@ -13,29 +11,8 @@ public class PacGum extends AbstractAnimated {
     }
 
     @Override
-    public ObjectBinding<Image> imageProperty() {
-        return null;
-    }
-
-    @Override
-    public void setDestroyed(boolean destroyed) {
-        // Ne fait rien
-    }
-
-    @Override
-    public boolean isDestroyed() {
-        return false;
-    }
-
-    @Override
     public void onCreation() {
         game.addPacGum(this);
-
-    }
-
-    @Override
-    public void onSpawn() {
-        // Ne fait rien
     }
 
     @Override
@@ -49,25 +26,11 @@ public class PacGum extends AbstractAnimated {
     }
 
     @Override
-    public void onDestruction() {
-        // Ne fait rien
-    }
-
-    @Override
     public void onCollisionWithPacMan(PacMan pacMan) {
         if (!isDestroyed()) {
-            game.PacGumEaten(this); // Méthode à implémenter dans PacmanGame si elle n'existe pas
+            game.pacGumEaten(this);
             setDestroyed(true);
         }
     }
 
-    @Override
-    public void onCollisionWithGhost(Ghost ghost) {
-        // Ne fait rien
-    }
-
-    @Override
-    public void onCollisionWithPacGum(PacGum pacGum) {
-        // Ne fait rien
-    }
 }
