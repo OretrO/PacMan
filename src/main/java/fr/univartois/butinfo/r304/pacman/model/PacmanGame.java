@@ -219,6 +219,7 @@ public final class PacmanGame {
             int y = cell.getRow() * spriteStore.getSpriteSize();
             PacGum pacGum = new PacGum(this, x, y, spriteStore.getSprite("pacgum"));
             addAnimated(pacGum);
+            nbGums++; // Ajouté pour compter le nombre de pac-gommes
         }
     }
 
@@ -410,5 +411,3 @@ public final class PacmanGame {
         pacGum.onSpawn();
     }
 }
-
-

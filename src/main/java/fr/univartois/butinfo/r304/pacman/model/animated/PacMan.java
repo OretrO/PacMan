@@ -115,7 +115,7 @@ public class PacMan extends AbstractAnimated {
     }
 
     @Override
-    public void onCollisionWithPacMan(Pacman pacman) {
+    public void onCollisionWithPacMan(PacMan pacman) {
         // Pac-Man n'entre pas en collision avec lui-même
     }
 
