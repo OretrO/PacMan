@@ -52,10 +52,27 @@ public class Ghost extends AbstractAnimated{
         return couleur;
     }
 
+    public double getOriginX() {
+        return originX;
+    }
+
+    public double getOriginY() {
+        return originY;
+    }
+
+    public void resetToOrigin() {
+        setX(originX);
+        setY(originY);
+    }
+
     @Override
-    public void onCollisionWith(IAnimated other) {
-        // Utilisation du double-dispatch : déléguer au type réel de l'autre
-        other.onCollisionWithGhost(this);
+    public void setDestroyed(boolean destroyed) {
+        this.destroyed = destroyed;
+    }
+
+    @Override
+    public boolean isDestroyed() {
+        return destroyed;
     }
 
     @Override
