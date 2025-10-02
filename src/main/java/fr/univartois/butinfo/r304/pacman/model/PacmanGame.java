@@ -15,8 +15,9 @@
  */
 
 package fr.univartois.butinfo.r304.pacman.model;
-import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
 
+import fr.univartois.butinfo.r304.pacman.model.animated.PacGum;
+import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
 
 import java.util.List;
 import java.util.Random;
@@ -24,6 +25,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
 import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
+import fr.univartois.butinfo.r304.pacman.model.map.MapGenerator;
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import javafx.animation.AnimationTimer;
@@ -45,7 +47,7 @@ public final class PacmanGame {
     /**
      * La vitesse de déplacement du joueur (en pixels/s).
      */
-    public static final int DEFAULT_SPEED = 75;
+    public static final int DEFAULT_SPEED = 150;
 
     /**
      * La largeur de la carte du jeu (en pixels).
@@ -79,6 +81,16 @@ public final class PacmanGame {
     private int nbGhosts;
 
     /**
+     * Le nombre de pac-gommes initialement dans le jeu.
+     */
+    private int nbGums;
+
+    /**
+     * La liste des objets mobiles du jeu.
+     */
+    private final List<IAnimated> movingObjects = new CopyOnWriteArrayList<>();
+
+    /**
      * La liste des objets animés du jeu.
      */
     private final List<IAnimated> animatedObjects = new CopyOnWriteArrayList<>();
@@ -86,7 +98,7 @@ public final class PacmanGame {
     /**
      * L'animation du jeu, qui s'assure que les différents objets évoluent.
      */
-    private final AnimationTimer animation = new GameAnimation(animatedObjects);
+    private final AnimationTimer animation = new GameAnimation(movingObjects, animatedObjects);
 
     /**
      * Le contrôleur du jeu.
@@ -96,11 +108,11 @@ public final class PacmanGame {
     /**
      * Crée une nouvelle instance de PacmanGame.
      *
-     * @param gameWidth La largeur de la carte du jeu.
-     * @param gameHeight La hauteur de la carte du jeu.
+     * @param gameWidth   La largeur de la carte du jeu.
+     * @param gameHeight  La hauteur de la carte du jeu.
      * @param spriteStore L'instance de {@link ISpriteStore} permettant de créer les
-     *        {@link Sprite} du jeu.
-     * @param nbGhosts Le nombre de fantômes dans le jeu.
+     *                    {@link Sprite} du jeu.
+     * @param nbGhosts    Le nombre de fantômes dans le jeu.
      */
     public PacmanGame(int gameWidth, int gameHeight, ISpriteStore spriteStore, int nbGhosts) {
         this.width = gameWidth;
@@ -119,9 +131,11 @@ public final class PacmanGame {
     }
 
     /**
-     * Donne l'instance de {@link ISpriteStore} permettant de créer les {@link Sprite} du jeu..
+     * Donne l'instance de {@link ISpriteStore} permettant de créer les {@link Sprite} du
+     * jeu.
      *
-     * @return L'instance de {@link ISpriteStore} permettant de créer les {@link Sprite} du jeu..
+     * @return L'instance de {@link ISpriteStore} permettant de créer les {@link Sprite}
+     *         du jeu.
      */
     public ISpriteStore getSpriteStore() {
         return spriteStore;
@@ -159,12 +173,15 @@ public final class PacmanGame {
      * @return La carte du jeu ayant été créée.
      */
     private GameMap createMap() {
-        // TODO Utilisez le générateur de cartes que vous avez écrit pour créer une carte.
-        return null;
+        int cellSize = spriteStore.getSpriteSize();
+        int widthInCells = width / cellSize;
+        int heightInCells = height / cellSize;
+        MapGenerator generator = new MapGenerator();
+        return generator.generateMap(widthInCells, heightInCells, spriteStore);
     }
 
     /**
-     * Démarre la partie de Pac-Man.
+     * Démarre la partie.
      */
     public void start() {
         prepare();
@@ -196,153 +213,117 @@ public final class PacmanGame {
                 spawnAnimated(ghost);
             }
         }
-    }
-        /**
-         * Initialise les statistiques de cette partie.
-         */
-        private void initStatistics() {
-            controller.bindLife(player.livesProperty());
-            controller.bindScore(player.scoreProperty());
+
+        // Ajout des pac-gommes sur chaque case vide
+        for (Cell cell : gameMap.getEmptyCells()) {
+            int x = cell.getColumn() * spriteStore.getSpriteSize();
+            int y = cell.getRow() * spriteStore.getSpriteSize();
+            PacGum pacGum = new PacGum(this, x, y, spriteStore.getSprite("pacgum"));
+            addAnimated(pacGum);
+            nbGums++;
         }
-
-
-        /**
-         * Fait apparaître un objet animé sur la carte du jeu.
-         *
-         * @param animated L'objet à faire apparaître.
-         */
-        private void spawnAnimated(IAnimated animated) {
-            List<Cell> spawnableCells = gameMap.getEmptyCells();
-            if (!spawnableCells.isEmpty()) {
-                Cell cell = spawnableCells.get(RANDOM.nextInt(spawnableCells.size()));
-                animated.setX(cell.getColumn() * spriteStore.getSpriteSize());
-                animated.setY(cell.getRow() * spriteStore.getSpriteSize());
-                addAnimated(animated);
-            }
-        }
-
-        /**
-         * Déplace le personnage du joueur vers le haut.
-         */
-        public void moveUp() {
-            stopMoving();
-            player.setVerticalSpeed(-DEFAULT_SPEED);
-        }
-
-        /**
-         * Déplace le personnage du joueur vers la droite.
-         */
-        public void moveRight() {
-            stopMoving();
-            player.setHorizontalSpeed(DEFAULT_SPEED);
-        }
-
-        /**
-         * Déplace le personnage du joueur vers le bas.
-         */
-        public void moveDown() {
-            stopMoving();
-            player.setVerticalSpeed(DEFAULT_SPEED);
-        }
-
-        /**
-         * Déplace le personnage du joueur vers la gauche.
-         */
-        public void moveLeft() {
-            stopMoving();
-            player.setHorizontalSpeed(-DEFAULT_SPEED);
-        }
-
-        /**
-         * Arrête le déplacement du joueur.
-         */
-        public void stopMoving() {
-            player.setVerticalSpeed(0);
-            player.setHorizontalSpeed(0);
-        }
-
-        /**
-         * Récupére la cellule correspondant à la position d'un objet mobile.
-         * Il s'agit de la cellule sur laquelle l'objet en question occupe le plus de place.
-         *
-         * @param animated L'objet mobile dont la cellule doit être récupérée.
-         *
-         * @return La cellule occupée par l'objet mobile.
-         */
-        private Cell getCellOf(IAnimated animated) {
-            // On commence par récupérer la position du centre de l'objet.
-            int midX = animated.getX() + (animated.getWidth() / 2);
-            int midY = animated.getY() + (animated.getHeight() / 2);
-            return getCellAt(midX, midY);
-        }
-
-        /**
-         * Donne la cellule à la position donnée sur la carte.
-         *
-         * @param x La position en x de la cellule.
-         * @param y La position en y de la cellule.
-         *
-         * @return La cellule à la position donnée.
-         */
-        public Cell getCellAt(int x, int y) {
-            // On traduit cette position en position dans la carte.
-            int row = y / spriteStore.getSpriteSize();
-            int column = x / spriteStore.getSpriteSize();
-
-            // On récupère enfin la cellule à cette position dans la carte.
-            return gameMap.getAt(row, column);
-        }
-
-        /**
-         * Ajoute un objet animé dans le jeu.
-         *
-         * @param object L'objet à ajouter.
-         */
-        public void addAnimated(IAnimated object) {
-            animatedObjects.add(object);
-            controller.addAnimated(object);
-            object.onSpawn();
-        }
-
-        /**
-         * Supprime un objet animé dans le jeu.
-         *
-         * @param object L'objet à supprimer.
-         */
-        public void removeAnimated(IAnimated object) {
-            animatedObjects.remove(object);
-            object.onDespawn();
-            object.onDestruction();
-        }
-
-        /**
-         * Supprime tous les objets animé dans le jeu.
-         */
-        private void clearAnimated() {
-            for (IAnimated animated : animatedObjects) {
-                animated.onDespawn();
-                animated.onDestruction();
-            }
-            animatedObjects.clear();
-        }
-
-        /**
-         * Termine la partie lorsque le joueur est tué.
-         */
-        public void playerIsDead() {
-            gameOver("YOU HAVE BEEN KILLED!");
-        }
-
-        /**
-         * Termine la partie en cours.
-         *
-         * @param message Le message indiquant le résultat de la partie.
-         */
-        private void gameOver(String message) {
-            animation.stop();
-            controller.gameOver(message);
-        }
-
     }
 
+    /**
+     * Initialise les statistiques de cette partie.
+     */
+    private void initStatistics() {
+        controller.bindLife(player.livesProperty());
+        controller.bindScore(player.scoreProperty());
+    }
 
+    /**
+     * Fait apparaître un objet animé sur la carte du jeu.
+     *
+     * @param animated L'objet à faire apparaître.
+     */
+    private void spawnAnimated(IAnimated animated) {
+        List<Cell> spawnableCells = gameMap.getEmptyCells();
+        if (!spawnableCells.isEmpty()) {
+            Cell cell = spawnableCells.get(RANDOM.nextInt(spawnableCells.size()));
+            animated.setX(cell.getColumn() * spriteStore.getSpriteSize());
+            animated.setY(cell.getRow() * spriteStore.getSpriteSize());
+            addAnimated(animated);
+        }
+    }
+
+    public void moveUp() {
+        stopMoving();
+        player.setVerticalSpeed(-DEFAULT_SPEED);
+    }
+
+    public void moveRight() {
+        stopMoving();
+        player.setHorizontalSpeed(DEFAULT_SPEED);
+    }
+
+    public void moveDown() {
+        stopMoving();
+        player.setVerticalSpeed(DEFAULT_SPEED);
+    }
+
+    public void moveLeft() {
+        stopMoving();
+        player.setHorizontalSpeed(-DEFAULT_SPEED);
+    }
+
+    public void stopMoving() {
+        player.setVerticalSpeed(0);
+        player.setHorizontalSpeed(0);
+    }
+
+    private Cell getCellOf(IAnimated animated) {
+        int midX = animated.getX() + (animated.getWidth() / 2);
+        int midY = animated.getY() + (animated.getHeight() / 2);
+        return getCellAt(midX, midY);
+    }
+
+    public Cell getCellAt(int x, int y) {
+        int row = y / spriteStore.getSpriteSize();
+        int column = x / spriteStore.getSpriteSize();
+        return gameMap.getAt(row, column);
+    }
+
+    public void addAnimated(IAnimated object) {
+        animatedObjects.add(object);
+        controller.addAnimated(object);
+        object.onSpawn();
+    }
+
+    public void removeAnimated(IAnimated object) {
+        animatedObjects.remove(object);
+        object.onDespawn();
+        object.onDestruction();
+    }
+
+    private void clearAnimated() {
+        for (IAnimated animated : animatedObjects) {
+            animated.onDespawn();
+            animated.onDestruction();
+        }
+        animatedObjects.clear();
+    }
+
+    public void playerIsDead() {
+        gameOver("YOU HAVE BEEN KILLED!");
+    }
+
+    private void gameOver(String message) {
+        animation.stop();
+        controller.gameOver(message);
+    }
+
+    /**
+     * Indique que le joueur a mangé une pac-gomme.
+     *
+     * @param gum La pac-gomme qui a été mangée.
+     */
+    public void pacGumEaten(IAnimated gum) {
+        nbGums--;
+        removeAnimated(gum);
+
+        if (nbGums <= 0) {
+            gameOver("YOU WIN!");
+        }
+    }
+}

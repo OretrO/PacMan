@@ -131,7 +131,7 @@ public class PacMan extends AbstractAnimated {
         if (!pacGum.isDestroyed()) {
             pacGum.setDestroyed(true);
             addScore(10);
-            game.pacGumEaten(pacGum);
+            game.PacGumEaten(pacGum);
         }
     }
 
