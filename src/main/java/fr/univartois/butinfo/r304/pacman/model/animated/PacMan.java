@@ -3,7 +3,7 @@ package fr.univartois.butinfo.r304.pacman.model.animated;
 import fr.univartois.butinfo.r304.pacman.model.IAnimated;
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
-import javafx.beans.binding.ObjectBinding;
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.scene.image.Image;
@@ -81,9 +81,8 @@ public class PacMan extends AbstractAnimated {
      * ========================== */
 
     @Override
-    public ObjectBinding<Image> imageProperty() {
-        // TODO: Retourner le binding approprié pour l'animation de Pac-Man
-        return null;
+    public ObjectProperty<Image> imageProperty() {
+        return super.imageProperty();
     }
 
     @Override
