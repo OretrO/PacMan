@@ -14,14 +14,9 @@ import javafx.scene.image.Image;
 public class PacMan extends AbstractAnimated {
 
     /**
-     * Le nombre de vies de Pac-Man.
+     * Les vies de Pac-Man.
      */
     private final IntegerProperty lives = new SimpleIntegerProperty(3);
-
-    /**
-     * Le score de Pac-Man.
-     */
-    private final IntegerProperty score = new SimpleIntegerProperty(0);
 
     /**
      * Crée une nouvelle instance de Pac-Man.
@@ -50,30 +45,12 @@ public class PacMan extends AbstractAnimated {
     }
 
     /**
-     * Ajoute des points au score de Pac-Man.
-     *
-     * @param points Le nombre de points à ajouter.
-     */
-    public void addScore(int points) {
-        score.set(score.get() + points);
-    }
-
-    /**
      * Donne la propriété du nombre de vies.
      *
      * @return La propriété du nombre de vies.
      */
     public IntegerProperty livesProperty() {
         return lives;
-    }
-
-    /**
-     * Donne la propriété du score.
-     *
-     * @return La propriété du score.
-     */
-    public IntegerProperty scoreProperty() {
-        return score;
     }
 
     /* ==========================
@@ -122,6 +99,12 @@ public class PacMan extends AbstractAnimated {
     public void onCollisionWithGhost(Ghost ghost) {
         // Cette méthode est appelée quand un fantôme entre en collision avec Pac-Man
         loseLife();
+        if (lives.get() <= 0) {
+            game.playerIsDead();
+        } else {
+            // Si le joueur a encore des vies, on redémarre le niveau
+            game.playerIsDead();
+        }
     }
 
     @Override
@@ -129,7 +112,7 @@ public class PacMan extends AbstractAnimated {
         // Cette méthode est appelée quand une pac-gomme entre en collision avec Pac-Man
         if (!pacGum.isDestroyed()) {
             pacGum.setDestroyed(true);
-            addScore(10);
+            // Le système de score sera ajouté dans le prochain jalon
             game.pacGumEaten(pacGum);
         }
     }

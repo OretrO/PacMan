@@ -194,5 +194,6 @@ public final class Cell {
     public void setWall(Wall wall) {
         this.wallProperty.set(wall);
         this.spriteProperty.set(wall.getSprite());
+        this.imageProperty.bind(wall.getSprite().imageProperty());
     }
 }

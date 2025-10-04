@@ -245,7 +245,7 @@ public final class PacmanGame {
      */
     private void initStatistics() {
         controller.bindLife(player.livesProperty());
-        controller.bindScore(player.scoreProperty());
+        // Le binding du score sera ajouté dans le prochain jalon
     }
 
     /**
@@ -323,7 +323,11 @@ public final class PacmanGame {
     }
 
     public void playerIsDead() {
-        gameOver("YOU HAVE BEEN KILLED!");
+        if (player.livesProperty().get() <= 0) {
+            gameOver("GAME OVER!");
+        } else {
+            gameOver("VIE PERDUE! VIES RESTANTES: " + player.livesProperty().get());
+        }
     }
 
     private void gameOver(String message) {
