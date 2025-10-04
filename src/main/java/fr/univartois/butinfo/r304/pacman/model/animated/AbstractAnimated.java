@@ -472,6 +472,19 @@ public abstract class AbstractAnimated implements IAnimated {
     }
 
     @Override
+    public void onCollisionWith(IAnimated other) {
+        // Pattern de double dispatch : on appelle la méthode appropriée
+        // selon le type de l'autre objet
+        if (other instanceof PacMan) {
+            this.onCollisionWithPacMan((PacMan) other);
+        } else if (other instanceof Ghost) {
+            this.onCollisionWithGhost((Ghost) other);
+        } else if (other instanceof PacGum) {
+            this.onCollisionWithPacGum((PacGum) other);
+        }
+    }
+
+    @Override
     public void onCollisionWithPacMan(PacMan pacMan) {
         // Par défaut, ne fait rien
     }

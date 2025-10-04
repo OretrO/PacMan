@@ -16,6 +16,7 @@
 
 package fr.univartois.butinfo.r304.pacman.model;
 
+import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.animated.PacGum;
 import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
 
@@ -198,19 +199,35 @@ public final class PacmanGame {
         clearAnimated();
 
         // On crée le joueur sur la carte.
-        Sprite pacmanSprite = spriteStore.getSprite("sprites/pacman.png");
+        List<String> pacmanFrames = List.of("pacman/closed", "pacman/half-open", "pacman/open", "pacman/half-open");
+        Sprite pacmanSprite = spriteStore.getSprite(4, pacmanFrames);
         player = new PacMan(this, 0, 0, pacmanSprite);
         animatedObjects.add(player);
+        movingObjects.add(player);
         spawnAnimated(player);
 
         // On crée ensuite les fantômes sur la carte.
         for (int i = 0; i < nbGhosts; i++) {
-            IAnimated ghost = null;
-            if (ghost != null) {
-                ghost.setHorizontalSpeed(DEFAULT_SPEED * 0.8);
-                animatedObjects.add(ghost);
-                spawnAnimated(ghost);
+            Ghost.CouleurFantome couleur;
+            switch (i % 4) {
+                case 0:
+                    couleur = Ghost.CouleurFantome.ROUGE;
+                    break;
+                case 1:
+                    couleur = Ghost.CouleurFantome.ROSE;
+                    break;
+                case 2:
+                    couleur = Ghost.CouleurFantome.BLEU;
+                    break;
+                default:
+                    couleur = Ghost.CouleurFantome.ORANGE;
+                    break;
             }
+            Ghost ghost = new Ghost(this, 0, 0, couleur);
+            ghost.setHorizontalSpeed(DEFAULT_SPEED * 0.8);
+            animatedObjects.add(ghost);
+            movingObjects.add(ghost);
+            spawnAnimated(ghost);
         }
 
         // Ajout des pac-gommes sur chaque case vide
@@ -291,6 +308,7 @@ public final class PacmanGame {
 
     public void removeAnimated(IAnimated object) {
         animatedObjects.remove(object);
+        movingObjects.remove(object);
         object.onDespawn();
         object.onDestruction();
     }
@@ -301,6 +319,7 @@ public final class PacmanGame {
             animated.onDestruction();
         }
         animatedObjects.clear();
+        movingObjects.clear();
     }
 
     public void playerIsDead() {
@@ -325,4 +344,6 @@ public final class PacmanGame {
             gameOver("YOU WIN!");
         }
     }
+
+
 }

@@ -12,7 +12,7 @@ public class PacGum extends AbstractAnimated {
 
     @Override
     public void onCreation() {
-        game.addPacGum(this);
+        // Par défaut, ne fait rien
     }
 
     @Override
@@ -22,15 +22,13 @@ public class PacGum extends AbstractAnimated {
 
     @Override
     public void onDespawn() {
-        game.removePacGum(this);
+        // Par défaut, ne fait rien
     }
 
     @Override
     public void onCollisionWithPacMan(PacMan pacMan) {
-        if (!isDestroyed()) {
-            game.pacGumEaten(this);
-            setDestroyed(true);
-        }
+        // La collision est déjà gérée par PacMan.onCollisionWithPacGum()
+        // grâce au double dispatch
     }
 
 }

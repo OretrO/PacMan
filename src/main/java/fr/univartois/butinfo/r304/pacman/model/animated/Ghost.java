@@ -22,6 +22,15 @@ public class Ghost extends AbstractAnimated{
     }
 
     private final CouleurFantome couleur;
+    private final double originX;
+    private final double originY;
+    private boolean destroyed = false;
+
+    {
+        // Initialisation des coordonnées d'origine
+        originX = getX();
+        originY = getY();
+    }
 
     // Intervalle après lequel le fantôme change de direction (ms)
     private static final long CHANGE_INTERVAL_MS = 1000;
@@ -30,6 +39,7 @@ public class Ghost extends AbstractAnimated{
     public Ghost(PacmanGame game, double x, double y, CouleurFantome couleur) {
         // Crée un sprite animé à partir des images du dossier correspondant
         super(game, x, y, createSpriteFor(game, couleur));
+
         this.couleur = couleur;
 
         // vitesse initiale nulle ; on la choisira au premier onStep
@@ -106,6 +116,11 @@ public class Ghost extends AbstractAnimated{
         }
 
         return moved;
+    }
+
+    @Override
+    public void onCollisionWith(IAnimated other) {
+        other.onCollisionWithGhost(this);
     }
 
     private void chooseRandomDirection() {
