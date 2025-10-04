@@ -120,6 +120,8 @@ public final class PacmanController implements IPacmanController {
                 // La partie démarre à la première touche appuyée.
                 started = true;
                 message.setVisible(false);
+                // On nettoie d'abord l'affichage des objets animés
+                reset();
                 game.start();
             }
         });
