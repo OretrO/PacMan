@@ -2,7 +2,8 @@ package fr.univartois.butinfo.r304.pacman.model.map;
 
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 
-public class MapGenerator {
+public class MapGenerator implements IMapGenerator {
+    @Override
     public GameMap generateMap(int width, int height, ISpriteStore spriteStore) {
         GameMap map = new GameMap(height, width);
         

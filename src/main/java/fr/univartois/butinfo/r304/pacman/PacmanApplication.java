@@ -1,6 +1,5 @@
 /**
  * Ce logiciel est distribué à des fins éducatives.
- *
  * Il est fourni "tel quel", sans garantie d'aucune sorte, explicite
  * ou implicite, notamment sans garantie de qualité marchande, d'adéquation
  * à un usage particulier et d'absence de contrefaçon.
@@ -9,7 +8,6 @@
  * soit dans le cadre d'un contrat, d'un délit ou autre, en provenance de,
  * consécutif à ou en relation avec le logiciel ou son utilisation, ou avec
  * d'autres éléments du logiciel.
- *
  * (c) 2022-2025 Romain Wallon - Université d'Artois.
  * Tous droits réservés.
  */
@@ -20,6 +18,8 @@ import java.io.IOException;
 
 import fr.univartois.butinfo.r304.pacman.controller.PacmanController;
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
+import fr.univartois.butinfo.r304.pacman.model.map.IMapGenerator;
+import fr.univartois.butinfo.r304.pacman.model.map.MapGenerator;
 import fr.univartois.butinfo.r304.pacman.view.SpriteStore;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -58,20 +58,28 @@ public final class PacmanApplication extends Application {
      */
     @Override
     public void start(Stage stage) throws IOException {
-        // On commence par charger la vue et son contrôleur.
+        // Chargement de la vue et du contrôleur
         FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("view/pacman.fxml"));
         Parent viewContent = fxmlLoader.load();
         PacmanController controller = fxmlLoader.getController();
         controller.setStage(stage);
 
-        // On crée ensuite le jeu, que l'on lie au contrôleur.
+        // Création du générateur existant
+        IMapGenerator mapGenerator = new MapGenerator();
+
+        // Création du jeu
         PacmanGame game = new PacmanGame(
                 GAME_WIDTH, GAME_HEIGHT, new SpriteStore(), NB_GHOSTS);
+
+        // Injection du générateur dans le jeu
+        game.setMapGenerator(mapGenerator);
+
+        // Liaison jeu-contrôleur
         controller.setGame(game);
         game.setController(controller);
         game.prepare();
 
-        // On peut maintenant afficher la scène et la fenêtre.
+        // Affichage de la scène
         Scene scene = new Scene(viewContent, GAME_WIDTH, GAME_HEIGHT);
         stage.setScene(scene);
         stage.setTitle("PacmanFX");

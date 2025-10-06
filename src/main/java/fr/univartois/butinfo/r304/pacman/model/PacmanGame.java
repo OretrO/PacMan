@@ -26,6 +26,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
 import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
+import fr.univartois.butinfo.r304.pacman.model.map.IMapGenerator;
 import fr.univartois.butinfo.r304.pacman.model.map.MapGenerator;
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
@@ -59,6 +60,8 @@ public final class PacmanGame {
      * La hauteur de la carte du jeu (en pixels).
      */
     private final int height;
+
+    private IMapGenerator mapGenerator;
 
     /**
      * L'instance de {@link ISpriteStore} permettant de créer les {@link Sprite} du jeu.
@@ -177,8 +180,15 @@ public final class PacmanGame {
         int cellSize = spriteStore.getSpriteSize();
         int widthInCells = width / cellSize;
         int heightInCells = height / cellSize;
-        MapGenerator generator = new MapGenerator();
-        return generator.generateMap(widthInCells, heightInCells, spriteStore);
+        if (mapGenerator == null) {
+            mapGenerator = new MapGenerator();  // Valeur par défaut
+        }
+
+        return mapGenerator.generateMap(widthInCells, heightInCells, spriteStore);
+    }
+
+    public void setMapGenerator(IMapGenerator mapGenerator) {
+        this.mapGenerator = mapGenerator;
     }
 
     /**
