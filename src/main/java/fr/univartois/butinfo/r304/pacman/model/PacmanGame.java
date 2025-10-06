@@ -16,9 +16,7 @@
 
 package fr.univartois.butinfo.r304.pacman.model;
 
-import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
-import fr.univartois.butinfo.r304.pacman.model.animated.PacGum;
-import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
+import fr.univartois.butinfo.r304.pacman.model.animated.*;
 
 import java.util.List;
 import java.util.Random;
@@ -191,53 +189,47 @@ public final class PacmanGame {
         animation.start();
     }
 
+    public PacMan getPlayer() {
+        return player;
+    }
+
     /**
      * Crée les différents objets animés présents au début de la partie.
      */
     private void createAnimated() {
-        // On commence par enlever tous les éléments mobiles encore présents.
-        clearAnimated();
+        // ... code existant pour créer le joueur ...
 
-        // On crée le joueur sur la carte.
-        List<String> pacmanFrames = List.of("pacman/closed", "pacman/half-open", "pacman/open", "pacman/half-open");
-        Sprite pacmanSprite = spriteStore.getSprite(4, pacmanFrames);
-        player = new PacMan(this, 0, 0, pacmanSprite);
-        animatedObjects.add(player);
-        movingObjects.add(player);
-        spawnAnimated(player);
-
-        // On crée ensuite les fantômes sur la carte.
+        // Créer les fantômes avec différentes stratégies
         for (int i = 0; i < nbGhosts; i++) {
             Ghost.CouleurFantome couleur;
+            GhostMovementStrategy strategy;
+
             switch (i % 4) {
                 case 0:
                     couleur = Ghost.CouleurFantome.ROUGE;
+                    strategy = new ChaserMovementStrategy(this); // Blinky
                     break;
                 case 1:
                     couleur = Ghost.CouleurFantome.ROSE;
+                    strategy = new AmbusherMovementStrategy(this); // Pinky
                     break;
                 case 2:
                     couleur = Ghost.CouleurFantome.BLEU;
+                    strategy = new RandomMovementStrategy(); // Inky (ou créez une autre variante)
                     break;
                 default:
                     couleur = Ghost.CouleurFantome.ORANGE;
+                    strategy = new PatrolMovementStrategy(this); // Clyde
                     break;
             }
-            Ghost ghost = new Ghost(this, 0, 0, couleur);
-            ghost.setHorizontalSpeed(DEFAULT_SPEED * 0.8);
+
+            Ghost ghost = new Ghost(this, 0, 0, couleur, strategy);
             animatedObjects.add(ghost);
             movingObjects.add(ghost);
             spawnAnimated(ghost);
         }
 
-        // Ajout des pac-gommes sur chaque case vide
-        for (Cell cell : gameMap.getEmptyCells()) {
-            int x = cell.getColumn() * spriteStore.getSpriteSize();
-            int y = cell.getRow() * spriteStore.getSpriteSize();
-            PacGum pacGum = new PacGum(this, x, y, spriteStore.getSprite("pacgum"));
-            addAnimated(pacGum);
-            nbGums++;
-        }
+        // ... reste du code pour les pac-gommes ...
     }
 
     /**
