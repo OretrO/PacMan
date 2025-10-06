@@ -19,6 +19,7 @@ package fr.univartois.butinfo.r304.pacman.model.animated;
 import fr.univartois.butinfo.r304.pacman.model.IAnimated;
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
+import fr.univartois.butinfo.r304.pacman.model.map.Cell;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.ObjectProperty;
@@ -29,70 +30,27 @@ import javafx.scene.image.Image;
 import javafx.scene.shape.Rectangle;
 
 /**
- * La classe {@link AbstractAnimated} fournit une implémentation de base pour tous les
- * objets animés dans le jeu.
+ * La classe {@link AbstractAnimated} fournit une implémentation de base
+ * pour tous les objets animés dans le jeu.
  *
  * @author Romain Wallon
- *
  * @version 0.1.0
  */
 public abstract class AbstractAnimated implements IAnimated {
 
-    /**
-     * La marge de sécurité pour les obstacles (en pixels).
-     */
     private static final int MARGIN = 5;
 
-    /**
-     * Le jeu dans lequel cet objet animé évolue.
-     */
     protected final PacmanGame game;
-
-    /**
-     * La position en x de cet objet animé.
-     */
     protected final DoubleProperty xPosition;
-
-    /**
-     * La position en y de cet objet animé.
-     */
     protected final DoubleProperty yPosition;
-
-    /**
-     * La vitesse horizontale actuelle de cet objet (en pixels/s).
-     */
     protected double horizontalSpeed;
-
-    /**
-     * La vitesse verticale actuelle de cet objet (en pixels/s).
-     */
     protected double verticalSpeed;
-
-    /**
-     * Si cet objet animé a été détruit.
-     */
     protected final BooleanProperty destroyed;
-
-    /**
-     * L'instance de {@link Sprite} représentant cet objet animé.
-     */
     protected final ObjectProperty<Sprite> sprite;
-
-    /**
-     *
-     */
     protected final ObjectProperty<Image> image;
 
-    /**
-     * Crée une nouvelle instance de AbstractAnimated.
-     *
-     * @param game Le jeu dans lequel l'objet animé évolue.
-     * @param xPosition La position en x initiale de l'objet animé.
-     * @param yPosition La position en y initiale de l'objet animé.
-     * @param sprite L'instance de {@link Sprite} représentant l'objet animé.
-     */
     protected AbstractAnimated(PacmanGame game, double xPosition,
-            double yPosition, Sprite sprite) {
+                               double yPosition, Sprite sprite) {
         this.game = game;
         this.xPosition = new SimpleDoubleProperty(xPosition);
         this.yPosition = new SimpleDoubleProperty(yPosition);
@@ -102,401 +60,201 @@ public abstract class AbstractAnimated implements IAnimated {
         this.image.bind(this.sprite.get().imageProperty());
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#getWidth()
-     */
     @Override
     public int getWidth() {
         return sprite.get().getWidth();
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#getHeight()
-     */
     @Override
     public int getHeight() {
         return sprite.get().getHeight();
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#setX(double)
-     */
     @Override
     public void setX(double xPosition) {
         this.xPosition.set(xPosition);
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#getX()
-     */
     @Override
     public int getX() {
         return xPosition.intValue();
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#xProperty()
-     */
     @Override
     public DoubleProperty xProperty() {
         return xPosition;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#setY(double)
-     */
     @Override
     public void setY(double yPosition) {
         this.yPosition.set(yPosition);
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#getY()
-     */
     @Override
     public int getY() {
         return yPosition.intValue();
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#yProperty()
-     */
     @Override
     public DoubleProperty yProperty() {
         return yPosition;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#setHorizontalSpeed(double)
-     */
     @Override
     public void setHorizontalSpeed(double speed) {
         this.horizontalSpeed = speed;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#getHorizontalSpeed()
-     */
     @Override
     public double getHorizontalSpeed() {
         return horizontalSpeed;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#setVerticalSpeed(double)
-     */
     @Override
     public void setVerticalSpeed(double speed) {
         this.verticalSpeed = speed;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#getVerticalSpeed()
-     */
     @Override
     public double getVerticalSpeed() {
         return verticalSpeed;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see
-     * fr.univartois.butinfo.r304.pacman.model.IAnimated#setSprite(fr.univartois.butinfo.
-     * r304.pacman.view.Sprite)
-     */
     @Override
     public void setSprite(Sprite sprite) {
         this.sprite.set(sprite);
-
         this.image.unbind();
         this.image.bind(this.sprite.get().imageProperty());
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#getSprite()
-     */
     @Override
     public Sprite getSprite() {
         return sprite.get();
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#spriteProperty()
-     */
     @Override
     public ObjectProperty<Sprite> spriteProperty() {
         return sprite;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#imageProperty()
-     */
     @Override
     public ObjectProperty<Image> imageProperty() {
         return image;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#setDestroyed(boolean)
-     */
     @Override
     public void setDestroyed(boolean destroyed) {
         this.destroyed.set(destroyed);
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#isDestroyed()
-     */
     @Override
     public boolean isDestroyed() {
         return destroyed.get();
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#destroyedProperty()
-     */
     @Override
     public BooleanProperty destroyedProperty() {
         return destroyed;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#onCreation()
-     */
     @Override
     public void onCreation() {
-        // Par défaut, cette méthode ne fait rien.
+        // Par défaut, ne fait rien
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#onSpawn()
-     */
     @Override
     public void onSpawn() {
-        // Par défaut, cette méthode ne fait rien.
+        // Par défaut, ne fait rien
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#onStep(long)
-     */
     @Override
     public boolean onStep(long delta) {
-        // On met à jour la position de l'objet sur l'axe x.
-        int limitMaxX = game.getWidth() - getWidth();
+        int spriteSize = game.getSpriteStore().getSpriteSize();
+
         double newX = xPosition.get() + (horizontalSpeed * delta) / 1000;
-        if ((newX < 0) || (newX > limitMaxX)) {
-            // L'objet a atteint la limite sur l'axe x.
-            return false;
-        }
-
-        // On met à jour la position de l'objet sur l'axe y.
-        int limitMaxY = game.getHeight() - getHeight();
         double newY = yPosition.get() + (verticalSpeed * delta) / 1000;
-        if ((newY < 0) || (newY > limitMaxY)) {
-            // L'objet a atteint la limite sur l'axe y.
+
+        if (newX < 0 || newX + getWidth() > game.getWidth() ||
+                newY < 0 || newY + getHeight() > game.getHeight() ||
+                isOnWall((int)newX, (int)newY, spriteSize)) {
             return false;
         }
 
-        // On vérifie qu'il n'y a pas un obstacle.
-        if (isOnWall((int) newX, (int) newY)) {
-            // L'objet a atteint un mur.
-            return false;
-        }
-
-        // L'objet n'a atteint aucun obstacle
         xPosition.set(newX);
         yPosition.set(newY);
         return true;
     }
 
-    /**
-     * Vérifie si la nouvelle position de l'objet est sur un mur.
-     *
-     * @param x La nouvelle position en x de l'objet.
-     * @param y La nouvelle position en y de l'objet.
-     *
-     * @return Si la nouvelle position de l'objet est sur un mur.
-     */
-    private boolean isOnWall(int x, int y) {
-        if (game.getCellAt(x, y).getWall() != null) {
-            // Le coin supérieur gauche de l'objet a atteint un mur.
-            return true;
-        }
+    private boolean isOnWall(int x, int y, int spriteSize) {
+        Cell topLeft = game.getGameMap().getAt(y / spriteSize, x / spriteSize);
+        if (topLeft.getWall() != null) return true;
 
-        if (game.getCellAt(x, y + getHeight() - MARGIN).getWall() != null) {
-            // Le coin inférieur gauche de l'objet a atteint un mur.
-            return true;
-        }
+        Cell bottomLeft = game.getGameMap().getAt((y + getHeight() - MARGIN) / spriteSize,
+                x / spriteSize);
+        if (bottomLeft.getWall() != null) return true;
 
-        if (game.getCellAt(x + getWidth() - MARGIN, y).getWall() != null) {
-            // Le coin supérieur droit de l'objet a atteint un mur.
-            return true;
-        }
+        Cell topRight = game.getGameMap().getAt(y / spriteSize,
+                (x + getWidth() - MARGIN) / spriteSize);
+        if (topRight.getWall() != null) return true;
 
-        if (game.getCellAt(x + getWidth() - MARGIN, y + getHeight() - MARGIN).getWall() != null) {
-            // Le coin inférieur droit de l'objet a atteint un mur.
-            return true;
-        }
+        Cell bottomRight = game.getGameMap().getAt((y + getHeight() - MARGIN) / spriteSize,
+                (x + getWidth() - MARGIN) / spriteSize);
+        if (bottomRight.getWall() != null) return true;
 
         return false;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see
-     * fr.univartois.butinfo.r304.pacman.model.IAnimated#isCollidingWith(fr.univartois.
-     * butinfo.r304.pacman.model.IAnimated)
-     */
     @Override
     public boolean isCollidingWith(IAnimated other) {
-        if (isDestroyed() || other.isDestroyed()) {
-            // L'un des deux objets au moins est déjà consommé.
-            // Il ne peut donc pas y avoir de collision.
-            return false;
-        }
+        if (isDestroyed() || other.isDestroyed()) return false;
 
-        Rectangle rectangle = new Rectangle(getX(), getY(), getWidth(), getHeight());
-        return rectangle.intersects(other.getX(), other.getY(), other.getWidth(),
-                other.getHeight());
+        Rectangle rect = new Rectangle(getX(), getY(), getWidth(), getHeight());
+        return rect.intersects(other.getX(), other.getY(), other.getWidth(), other.getHeight());
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#onDespawn()
-     */
     @Override
     public void onDespawn() {
-        // Par défaut, cette méthode ne fait rien.
+        // Par défaut, ne fait rien
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#onDestruction()
-     */
     @Override
     public void onDestruction() {
         setDestroyed(true);
         sprite.get().destroy();
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#self()
-     */
     @Override
     public IAnimated self() {
         return this;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see java.lang.Object#hashCode()
-     */
     @Override
     public int hashCode() {
         return super.hashCode();
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see java.lang.Object#equals(java.lang.Object)
-     */
     @Override
     public boolean equals(Object obj) {
-        if (obj == null) {
-            // Les deux objets sont forcément différents.
-            return false;
-        }
-
-        if (obj == this) {
-            // Les deux objets sont strictement identiques.
-            return true;
-        }
-
-        if (obj instanceof IAnimated other) {
-            // On compare les "vrais objets".
-            return other.self() == self();
-        }
-
-        // L'objet donné n'est pas d'une classe compatible.
+        if (obj == null) return false;
+        if (obj == this) return true;
+        if (obj instanceof IAnimated other) return other.self() == self();
         return false;
     }
 
     @Override
     public void onCollisionWith(IAnimated other) {
-        // Pattern de double dispatch : on appelle la méthode appropriée
-        // selon le type de l'autre objet
-        if (other instanceof PacMan) {
-            this.onCollisionWithPacMan((PacMan) other);
-        } else if (other instanceof Ghost) {
-            this.onCollisionWithGhost((Ghost) other);
-        } else if (other instanceof PacGum) {
-            this.onCollisionWithPacGum((PacGum) other);
-        }
+        if (other instanceof PacMan) onCollisionWithPacMan((PacMan) other);
+        else if (other instanceof Ghost) onCollisionWithGhost((Ghost) other);
+        else if (other instanceof PacGum) onCollisionWithPacGum((PacGum) other);
     }
 
     @Override
-    public void onCollisionWithPacMan(PacMan pacMan) {
-        // Par défaut, ne fait rien
-    }
+    public void onCollisionWithPacMan(PacMan pacMan) { }
 
     @Override
-    public void onCollisionWithGhost(Ghost ghost) {
-        // Par défaut, ne fait rien
-    }
+    public void onCollisionWithGhost(Ghost ghost) { }
 
     @Override
-    public void onCollisionWithPacGum(PacGum pacGum) {
-        // Par défaut, ne fait rien
-    }
+    public void onCollisionWithPacGum(PacGum pacGum) { }
 
 }
