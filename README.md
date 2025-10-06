@@ -1,7 +1,5 @@
 # *Pac-Man* en JavaFX
 
-chef du groupe : **Nathan Plouvin**
-
 ## Description
 
 Ce projet fournit une implémentation de base du jeu *Pac-Man* en *JavaFX*.
@@ -334,8 +332,25 @@ PacmanController o-- "1" PacmanGame
 
 ### Jalon n°2 - TP n°4
 
-| Fonctionnalité                          | Terminée ? | Auteur(s)                                           |
-| --------------------------------------- | ---------- | --------------------------------------------------- |
-| Système de score                        | 🔄         | À implémenter - Comptage des points                 |
+| Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s)                                     |
+| ------------------------------------------ | ---------------------- | ---------- | --------------------------------------------- |
+| Variantes de génération de labyrinthe      |                        |            |                                               |
+| Complétion d'un labyrinthe existant        |                        |            |                                               |
+| Variantes de déplacement pour les fantômes |                        |            |                                               |
 
-*Autres fonctionnalités à venir...*
+### Jalon n°3 - TP n°5
+
+| Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s)                                     |
+| ------------------------------------------ | ---------------------- | ---------- | --------------------------------------------- |
+| Pac-Man vulnérable                         |                        |            |                                               |
+| Pac-Man invulnérable                       |                        |            |                                               |
+| Fantômes vulnérables                       |                        |            |                                               |
+| Fantômes fuyants                           |                        |            |                                               |
+| Fantômes presque invulnérables             |                        |            |                                               |
+| Fantômes invulnérables                     |                        |            |                                               |
+| Réutilisation des fantômes existants       |                        |            |                                               |
+| Ajout des méga-gommes                      |                        |            |                                               |
+
+### Jalon n°4 - TP n°6
+
+*À venir...*
