@@ -25,6 +25,20 @@ public class Ghost extends AbstractAnimated{
     private final double originX;
     private final double originY;
     private boolean destroyed = false;
+    // Stratégie de déplacement du fantôme
+    private GhostMovementStrategy movementStrategy;
+
+    //Constructeur qui accepte une stratégie
+    public Ghost(PacmanGame game, double x, double y, CouleurFantome couleur,
+                 GhostMovementStrategy strategy) {
+        super(game, x, y, createSpriteFor(game, couleur));
+        this.couleur = couleur;
+        this.movementStrategy = strategy;
+
+        // vitesse initiale nulle
+        setHorizontalSpeed(0);
+        setVerticalSpeed(0);
+    }
 
     {
         // Initialisation des coordonnées d'origine
