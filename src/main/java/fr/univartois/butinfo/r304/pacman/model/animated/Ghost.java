@@ -40,6 +40,10 @@ public class Ghost extends AbstractAnimated{
         setVerticalSpeed(0);
     }
 
+    public void setMovementStrategy(GhostMovementStrategy strategy) {
+        this.movementStrategy = strategy;
+    }
+
     {
         // Initialisation des coordonnées d'origine
         originX = getX();
@@ -110,23 +114,24 @@ public class Ghost extends AbstractAnimated{
         elapsedSinceChange = 0;
     }
 
+
     @Override
     public boolean onStep(long delta) {
         // mettre à jour le timer
         elapsedSinceChange += delta;
 
-        // Si le délai est écoulé, choisir une nouvelle direction (horizontale OU verticale)
+        // Si le délai est écoulé, choisir une nouvelle direction
         if (elapsedSinceChange >= CHANGE_INTERVAL_MS) {
-            chooseRandomDirection();
+            movementStrategy.chooseDirection(this);
             elapsedSinceChange = 0;
         }
 
         // Déléguer le déplacement à la classe parente
         boolean moved = super.onStep(delta);
 
-        // Si le mouvement est bloqué (collision avec un mur ou bord), on choisit une nouvelle direction
+        // Si le mouvement est bloqué, on choisit une nouvelle direction
         if (!moved) {
-            chooseRandomDirection();
+            movementStrategy.chooseDirection(this);
         }
 
         return moved;
@@ -137,18 +142,6 @@ public class Ghost extends AbstractAnimated{
         other.onCollisionWithGhost(this);
     }
 
-    private void chooseRandomDirection() {
-        // Choisit aléatoirement entre axe horizontal et vertical
-        boolean horizontal = PacmanGame.RANDOM.nextBoolean();
-        double speed = PacmanGame.DEFAULT_SPEED * 0.8;
-        int sign = PacmanGame.RANDOM.nextBoolean() ? 1 : -1;
-        if (horizontal) {
-            setHorizontalSpeed(sign * speed);
-            setVerticalSpeed(0);
-        } else {
-            setVerticalSpeed(sign * speed);
-            setHorizontalSpeed(0);
-        }
-    }
+
 
 }
