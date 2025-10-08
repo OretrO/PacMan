@@ -1,6 +1,5 @@
 /**
  * Ce logiciel est distribué à des fins éducatives.
- *
  * Il est fourni "tel quel", sans garantie d'aucune sorte, explicite
  * ou implicite, notamment sans garantie de qualité marchande, d'adéquation
  * à un usage particulier et d'absence de contrefaçon.
@@ -9,7 +8,6 @@
  * soit dans le cadre d'un contrat, d'un délit ou autre, en provenance de,
  * consécutif à ou en relation avec le logiciel ou son utilisation, ou avec
  * d'autres éléments du logiciel.
- *
  * (c) 2022-2025 Romain Wallon - Université d'Artois.
  * Tous droits réservés.
  */
@@ -17,9 +15,15 @@
 package fr.univartois.butinfo.r304.pacman;
 
 import java.io.IOException;
+import java.util.Random;
 
 import fr.univartois.butinfo.r304.pacman.controller.PacmanController;
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
+import fr.univartois.butinfo.r304.pacman.model.map.IMapGenerator;
+import fr.univartois.butinfo.r304.pacman.model.map.Map1;
+import fr.univartois.butinfo.r304.pacman.model.map.Map2;
+import fr.univartois.butinfo.r304.pacman.model.map.Map3;
+import fr.univartois.butinfo.r304.pacman.model.map.MapGenerator;
 import fr.univartois.butinfo.r304.pacman.view.SpriteStore;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -58,20 +62,45 @@ public final class PacmanApplication extends Application {
      */
     @Override
     public void start(Stage stage) throws IOException {
-        // On commence par charger la vue et son contrôleur.
+        // Chargement de la vue et du contrôleur
         FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("view/pacman.fxml"));
         Parent viewContent = fxmlLoader.load();
         PacmanController controller = fxmlLoader.getController();
         controller.setStage(stage);
 
-        // On crée ensuite le jeu, que l'on lie au contrôleur.
+        Random random = new Random();
+        int mapChoice = random.nextInt(4);
+        IMapGenerator mapGenerator;
+        switch (mapChoice) {
+            case 0:
+                mapGenerator = new MapGenerator();
+                break;
+            case 1:
+                mapGenerator = new Map1();
+                break;
+            case 2:
+                mapGenerator = new Map2();
+                break;
+            case 3:
+                mapGenerator = new Map3();
+                break;
+            default:
+                mapGenerator = new MapGenerator();
+                break;
+        }
+
+
         PacmanGame game = new PacmanGame(
                 GAME_WIDTH, GAME_HEIGHT, new SpriteStore(), NB_GHOSTS);
+
+
+        game.setMapGenerator(mapGenerator);
+
+
         controller.setGame(game);
         game.setController(controller);
         game.prepare();
 
-        // On peut maintenant afficher la scène et la fenêtre.
         Scene scene = new Scene(viewContent, GAME_WIDTH, GAME_HEIGHT);
         stage.setScene(scene);
         stage.setTitle("PacmanFX");
