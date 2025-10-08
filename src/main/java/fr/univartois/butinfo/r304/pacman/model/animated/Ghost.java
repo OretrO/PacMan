@@ -25,6 +25,24 @@ public class Ghost extends AbstractAnimated{
     private final double originX;
     private final double originY;
     private boolean destroyed = false;
+    // Stratégie de déplacement du fantôme
+    private GhostMovementStrategy movementStrategy;
+
+    //Constructeur qui accepte une stratégie
+    public Ghost(PacmanGame game, double x, double y, CouleurFantome couleur,
+                 GhostMovementStrategy strategy) {
+        super(game, x, y, createSpriteFor(game, couleur));
+        this.couleur = couleur;
+        this.movementStrategy = strategy;
+
+        // vitesse initiale nulle
+        setHorizontalSpeed(0);
+        setVerticalSpeed(0);
+    }
+
+    public void setMovementStrategy(GhostMovementStrategy strategy) {
+        this.movementStrategy = strategy;
+    }
 
     {
 
@@ -90,23 +108,24 @@ public class Ghost extends AbstractAnimated{
         elapsedSinceChange = 0;
     }
 
+
     @Override
     public boolean onStep(long delta) {
 
         elapsedSinceChange += delta;
 
-
+        // Si le délai est écoulé, choisir une nouvelle direction
         if (elapsedSinceChange >= CHANGE_INTERVAL_MS) {
-            chooseRandomDirection();
+            movementStrategy.chooseDirection(this);
             elapsedSinceChange = 0;
         }
 
 
         boolean moved = super.onStep(delta);
 
-
+        // Si le mouvement est bloqué, on choisit une nouvelle direction
         if (!moved) {
-            chooseRandomDirection();
+            movementStrategy.chooseDirection(this);
         }
 
         return moved;
