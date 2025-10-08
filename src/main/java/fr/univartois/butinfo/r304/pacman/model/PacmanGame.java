@@ -76,7 +76,7 @@ public final class PacmanGame {
     /**
      * Le personnage du joueur.
      */
-    // TODO Adaptez le type de cet attribut pour correspondre à votre implémentation.
+
     private PacMan player;
 
     /**
