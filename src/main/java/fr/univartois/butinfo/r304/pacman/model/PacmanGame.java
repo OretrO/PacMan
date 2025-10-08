@@ -67,6 +67,9 @@ public final class PacmanGame {
     /** Contrôleur du jeu. */
     private IPacmanController controller;
 
+    /** Niveau actuel du jeu. */
+    private int currentLevel = 0;
+
     /**
      * Crée une partie Pac-Man.
      *
@@ -127,7 +130,8 @@ public final class PacmanGame {
     }
 
     /**
-     * Crée la carte du jeu.
+     * Crée la carte du jeu en fonction du niveau actuel.
+     * Chaque niveau a une configuration de labyrinthe différente.
      *
      * @return La carte générée
      */
@@ -136,6 +140,11 @@ public final class PacmanGame {
         int widthInCells = width / cellSize;
         int heightInCells = height / cellSize;
         MapGenerator generator = new MapGenerator();
+
+        // Utiliser une seed différente pour chaque niveau afin de générer des labyrinthes variés
+        long seed = currentLevel * 12345L;
+        RANDOM.setSeed(seed);
+
         return generator.generateMap(widthInCells, heightInCells, spriteStore);
     }
 
@@ -151,6 +160,7 @@ public final class PacmanGame {
 
     /**
      * Initialise le joueur, les fantômes et les pac-gums.
+     * Les fantômes utilisent différentes stratégies selon le niveau et leur index.
      */
     private void createAnimated() {
         clearAnimated();
@@ -165,27 +175,32 @@ public final class PacmanGame {
         movingObjects.add(player);
         spawnAnimated(player);
 
-        // Fantômes avec stratégies différentes
+        // Fantômes : 1 chasseur, 2 embusqueurs, 1 patrouilleur
         for (int i = 0; i < nbGhosts; i++) {
             Ghost.CouleurFantome couleur;
             GhostMovementStrategy strategy;
 
+            // Répartition des rôles selon les règles du Pac-Man
             switch (i % 4) {
                 case 0:
+                    // Blinky (Rouge) : Poursuit directement Pac-Man
                     couleur = Ghost.CouleurFantome.ROUGE;
                     strategy = new ChaserMovementStrategy(this);
                     break;
                 case 1:
+                    // Pinky (Rose) : Embusqueur qui anticipe
                     couleur = Ghost.CouleurFantome.ROSE;
                     strategy = new AmbusherMovementStrategy(this);
                     break;
                 case 2:
+                    // Inky (Bleu) : Deuxième embusqueur
                     couleur = Ghost.CouleurFantome.BLEU;
-                    strategy = new PatrolMovementStrategy(this);
+                    strategy = new AmbusherMovementStrategy(this);
                     break;
                 default:
+                    // Clyde (Orange) : Alterne entre poursuite et fuite
                     couleur = Ghost.CouleurFantome.ORANGE;
-                    strategy = new RandomMovementStrategy();
+                    strategy = new PatrolMovementStrategy(this);
                     break;
             }
 
@@ -313,7 +328,9 @@ public final class PacmanGame {
         score.set(score.get() + 10);
         removeAnimated(gum);
         if (nbGums <= 0) {
-            gameOver("YOU WIN!");
+            // Victoire du niveau : passer au suivant
+            currentLevel++;
+            gameOver("NIVEAU " + currentLevel + " TERMINÉ! NIVEAU SUIVANT...");
         }
     }
 
@@ -322,7 +339,9 @@ public final class PacmanGame {
      */
     public void playerIsDead() {
         if (player.livesProperty().get() <= 0) {
-            gameOver("GAME OVER!");
+            // Partie gratuite ! Réinitialiser et recommencer
+            currentLevel = 0;
+            gameOver("GAME OVER! PARTIE GRATUITE - APPUYEZ SUR UNE TOUCHE");
         } else {
             gameOver("VIE PERDUE! VIES RESTANTES: " + player.livesProperty().get());
         }
