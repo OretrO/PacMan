@@ -3,6 +3,7 @@ package fr.univartois.butinfo.r304.pacman.model;
 import fr.univartois.butinfo.r304.pacman.model.animated.*;
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
 import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
+import fr.univartois.butinfo.r304.pacman.model.map.IMapGenerator;
 import fr.univartois.butinfo.r304.pacman.model.map.MapGenerator;
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
@@ -37,7 +38,11 @@ public final class PacmanGame {
     /** Hauteur de la carte en pixels. */
     private final int height;
 
-    /** Stockage des sprites pour les objets animés. */
+    private IMapGenerator mapGenerator;
+
+    /**
+     * L'instance de {@link ISpriteStore} permettant de créer les {@link Sprite} du jeu.
+     */
     private final ISpriteStore spriteStore;
 
     /** Carte du jeu. */
@@ -139,13 +144,15 @@ public final class PacmanGame {
         int cellSize = spriteStore.getSpriteSize();
         int widthInCells = width / cellSize;
         int heightInCells = height / cellSize;
-        MapGenerator generator = new MapGenerator();
+        if (mapGenerator == null) {
+            mapGenerator = new MapGenerator();  // Valeur par défaut
+        }
 
-        // Utiliser une seed différente pour chaque niveau afin de générer des labyrinthes variés
-        long seed = currentLevel * 12345L;
-        RANDOM.setSeed(seed);
+        return mapGenerator.generateMap(widthInCells, heightInCells, spriteStore);
+    }
 
-        return generator.generateMap(widthInCells, heightInCells, spriteStore);
+    public void setMapGenerator(IMapGenerator mapGenerator) {
+        this.mapGenerator = mapGenerator;
     }
 
     /**
