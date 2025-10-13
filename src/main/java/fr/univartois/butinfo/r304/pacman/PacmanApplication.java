@@ -75,13 +75,13 @@ public final class PacmanApplication extends Application {
 
         switch (mapChoice) {
             case 0:
-                mapGenerator = new Map4();
+                mapGenerator = new Map1();
                 break;
             case 1:
-                mapGenerator = new Map4();
+                mapGenerator = new Map2();
                 break;
             case 2:
-                mapGenerator = new Map4();
+                mapGenerator = new Map3();
                 break;
             case 3:
                 mapGenerator = new Map4();
