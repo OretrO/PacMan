@@ -15,7 +15,9 @@ que *Developer* pour vous permettre de travailler ensemble sur ce projet.
 Vous pouvez retrouver ci-dessous les liens vers les sujets de TP vous guidant
 dans le développement de votre projet :
 
-- [Lancement du projet](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/TP03)
+- [Lancement du projet](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/tp/TP03)
+- [Des patrons de conception dans *Pac-Man* (1)](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/tp/TP04)
+- [Des patrons de conception dans *Pac-Man* (2)](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/tp/TP05)
 
 ## Diagramme de classes
 
@@ -330,11 +332,11 @@ PacmanController o-- "1" PacmanGame
 
 ### Jalon n°2 - TP n°4
 
-| Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s)       |
-| ------------------------------------------ | ---------------------- | ---------- |-----------------|
-| Variantes de génération de labyrinthe      |                        |            |                 |
-| Complétion d'un labyrinthe existant        |                        |            |                 |
-| Variantes de déplacement pour les fantômes |                        |            | Mathéo.Kmieciak |
+| Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s)                                     |
+| ------------------------------------------ | ---------------------- | ---------- | --------------------------------------------- |
+| Variantes de génération de labyrinthe      |                        |            |                                               |
+| Complétion d'un labyrinthe existant        |                        |            |                                               |
+| Variantes de déplacement pour les fantômes |                        |            |                                               |
 
 ### Jalon n°3 - TP n°5
 
