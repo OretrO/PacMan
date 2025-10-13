@@ -334,6 +334,11 @@ public final class PacmanGame {
         nbGums--;
         score.set(score.get() + 10);
         removeAnimated(gum);
+        // Système de victoire à partir de 3000 points
+        if (score.get() >= 3000) {
+            gameOver("VICTOIRE ! Vous avez atteint 3000 points.");
+            return;
+        }
         if (nbGums <= 0) {
             // Victoire du niveau : passer au suivant
             currentLevel++;
