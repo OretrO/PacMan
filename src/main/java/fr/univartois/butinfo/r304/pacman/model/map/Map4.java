@@ -1,8 +1,39 @@
 package fr.univartois.butinfo.r304.pacman.model.map;
 
-public class Map4 implements IMapGenerator{
+import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
+
+public class Map4 implements IMapGenerator {
+    // Labyrinthe 24x36 inspiré du Pac-Man classique
+    private static final int[][] MAZE = {
+        // 1 = mur, 0 = chemin
+        {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
+        {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+        {1,0,1,1,1,1,0,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1,1,1,0,1},
+        {1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,1},
+        {1,0,1,1,0,0,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,0,0,0,1,1,0,1},
+        {1,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,1,0,1},
+        {1,0,0,0,1,0,1,1,1,0,1,1,1,0,1,0,1,1,1,1,1,0,1,0,1,1,1,1,1,0,1,0,0,0,0,1},
+        {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,1},
+        {1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,0,1},
+        {1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,1},
+        {1,0,1,1,1,0,1,0,1,1,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,0,1},
+        {1,0,0,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,0,0,0,0,0,1},
+        {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,0,1},
+        {1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,1},
+        {1,0,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,0,1,0,1,0,0,1},
+        {1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,1},
+        {1,0,1,0,1,0,1,1,1,0,1,1,1,0,1,0,1,1,1,1,1,0,1,0,1,1,1,1,1,0,1,0,1,1,0,1},
+        {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,1},
+        {1,0,1,0,0,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,0,0,1,0,1},
+        {1,0,1,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,1,1,0,1},
+        {1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,1},
+        {1,0,1,1,1,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,1,1,1,1,0,1},
+        {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+        {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}
+    };
+
     @Override
-    public GameMap generateMap(int width, int height, fr.univartois.butinfo.r304.pacman.view.ISpriteStore spriteStore) {
+    public GameMap generateMap(int width, int height, ISpriteStore spriteStore) {
         GameMap map = new GameMap(height, width);
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
@@ -10,17 +41,15 @@ public class Map4 implements IMapGenerator{
                 cell.spriteProperty().set(spriteStore.getSprite("path"));
                 cell.imageProperty().bind(spriteStore.getSprite("path").imageProperty());
                 map.setAt(y, x, cell);
-
             }
         }
-        java.util.Random rand = new java.util.Random();
-        for (int i = 0; i < (width * height) / 4; i++) {
-            int y = rand.nextInt(height);
-            int x = rand.nextInt(width);
-            Cell wall = new Cell(y, x);
-            wall.spriteProperty().set(spriteStore.getSprite("wall"));
-            wall.imageProperty().bind(spriteStore.getSprite("wall").imageProperty());
-            map.setAt(y, x, wall);
+        // Placement des murs selon la matrice
+        for (int y = 0; y < MAZE.length; y++) {
+            for (int x = 0; x < MAZE[0].length; x++) {
+                if (MAZE[y][x] == 1) {
+                    map.getAt(y, x).setWall(new Wall(spriteStore.getSprite("wall")));
+                }
+            }
         }
         return map;
     }
