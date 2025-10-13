@@ -23,7 +23,6 @@ import fr.univartois.butinfo.r304.pacman.model.map.IMapGenerator;
 import fr.univartois.butinfo.r304.pacman.model.map.Map1;
 import fr.univartois.butinfo.r304.pacman.model.map.Map2;
 import fr.univartois.butinfo.r304.pacman.model.map.Map3;
-import fr.univartois.butinfo.r304.pacman.model.map.MapGenerator;
 import fr.univartois.butinfo.r304.pacman.view.SpriteStore;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -68,39 +67,42 @@ public final class PacmanApplication extends Application {
         PacmanController controller = fxmlLoader.getController();
         controller.setStage(stage);
 
+        // Choix aléatoire de la map
         Random random = new Random();
-        int mapChoice = random.nextInt(4);
+        int mapChoice = random.nextInt(3);
         IMapGenerator mapGenerator;
+
         switch (mapChoice) {
             case 0:
-                mapGenerator = new MapGenerator();
-                break;
-            case 1:
                 mapGenerator = new Map1();
                 break;
-            case 2:
+            case 1:
                 mapGenerator = new Map2();
                 break;
-            case 3:
+            case 2:
                 mapGenerator = new Map3();
                 break;
             default:
-                mapGenerator = new MapGenerator();
+                mapGenerator = new Map1();
                 break;
         }
 
-
-        PacmanGame game = new PacmanGame(
-                GAME_WIDTH, GAME_HEIGHT, new SpriteStore(), NB_GHOSTS);
-
-
+        // Création du jeu
+        PacmanGame game = new PacmanGame(GAME_WIDTH, GAME_HEIGHT, new SpriteStore(), NB_GHOSTS);
         game.setMapGenerator(mapGenerator);
-
-
         controller.setGame(game);
         game.setController(controller);
-        game.prepare();
 
+        // Tentative de préparation du jeu
+        try {
+            game.prepare();
+        } catch (NullPointerException e) {
+            System.err.println("⚠️ Erreur : la carte générée est nulle, utilisation de Map1 par défaut.");
+            game.setMapGenerator(new Map1());
+            game.prepare();
+        }
+
+        // Création de la scène
         Scene scene = new Scene(viewContent, GAME_WIDTH, GAME_HEIGHT);
         stage.setScene(scene);
         stage.setTitle("PacmanFX");
