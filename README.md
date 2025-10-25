@@ -321,24 +321,24 @@ PacmanController o-- "1" PacmanGame
 
 ### Jalon n°1 - TP n°3
 
-| Fonctionnalité                          | Terminée ? | Auteur(s)                                           |
-| --------------------------------------- | ---------- | --------------------------------------------------- |
-| Gestion des collisions spécifiques      | ✅         | Membre n°1 Tristan - Interface IAnimated complétée |
-| Représentation des pac-gommes           | ✅         | Membre n°1 Tristan - Classe PacGum implémentée     |
-| Représentation de Pac-Man               | ✅         | Membre n°2 Mathéo - Classe PacMan avec vies        |
-| Intégration de Pac-Man dans la partie   | ✅         | Membre n°2 Mathéo - Sprite animé et contrôles      |
-| Représentation des fantômes             | ✅         | Membre n°3 Nathan - Classe Ghost avec couleurs     |
-| Intégration des fantômes dans la partie | ✅         | Membre n°3 Nathan - Animation aléatoire            |
-| Création de la carte du jeu             | ✅         | Membre n°4 Tristan - MapGenerator avec murs        |
-| Ajout des pac-gommes sur la carte       | ✅         | Membre n°4 Tristan - Placement sur cases vides     |
+| Fonctionnalité                          | Terminée ? | Auteur(s)                                          |
+|-----------------------------------------|------------|----------------------------------------------------|
+| Gestion des collisions spécifiques      | ✅          | Membre n°1 Tristan - Interface IAnimated complétée |
+| Représentation des pac-gommes           | ✅          | Membre n°1 Tristan - Classe PacGum implémentée     |
+| Représentation de Pac-Man               | ✅          | Membre n°2 Mathéo - Classe PacMan avec vies        |
+| Intégration de Pac-Man dans la partie   | ✅          | Membre n°2 Mathéo - Sprite animé et contrôles      |
+| Représentation des fantômes             | ✅          | Membre n°3 Nathan - Classe Ghost avec couleurs     |
+| Intégration des fantômes dans la partie | ✅          | Membre n°3 Nathan - Animation aléatoire            |
+| Création de la carte du jeu             | ✅          | Membre n°4 Tristan - MapGenerator avec murs        |
+| Ajout des pac-gommes sur la carte       | ✅          | Membre n°4 Tristan - Placement sur cases vides     |
 
 ### Jalon n°2 - TP n°4
 
 | Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s)       |
-| ------------------------------------------ | ---------------------- | ---------- |-----------------|
-| Variantes de génération de labyrinthe      |                        |            |                 |
-| Complétion d'un labyrinthe existant        |                        |            |                 |
-| Variantes de déplacement pour les fantômes |                        |            | Mathéo.Kmieciak |
+|--------------------------------------------|------------------------|------------|-----------------|
+| Variantes de génération de labyrinthe      |                        | ✅          | Nathan Plouvin  |
+| Complétion d'un labyrinthe existant        |                        | ✅          | Tristan Bras    |
+| Variantes de déplacement pour les fantômes | Stratégie              | ✅          | Mathéo.Kmieciak |
 
 ### Jalon n°3 - TP n°5
 
