@@ -254,40 +254,35 @@ public final class PacmanGame {
      * Déplacement vers le haut.
      */
     public void moveUp() {
-        player.setVerticalSpeed(-DEFAULT_SPEED);
-        player.setHorizontalSpeed(0);
+        player.setDesiredDirection(1);
     }
 
     /**
      * Déplacement vers le bas.
      */
     public void moveDown() {
-        player.setVerticalSpeed(DEFAULT_SPEED);
-        player.setHorizontalSpeed(0);
+        player.setDesiredDirection(2);
     }
 
     /**
      * Déplacement vers la gauche.
      */
     public void moveLeft() {
-        player.setHorizontalSpeed(-DEFAULT_SPEED);
-        player.setVerticalSpeed(0);
+        player.setDesiredDirection(3);
     }
 
     /**
      * Déplacement vers la droite.
      */
     public void moveRight() {
-        player.setHorizontalSpeed(DEFAULT_SPEED);
-        player.setVerticalSpeed(0);
+        player.setDesiredDirection(4);
     }
 
     /**
      * Arrêt du mouvement.
      */
     public void stopMoving() {
-        player.setHorizontalSpeed(0);
-        player.setVerticalSpeed(0);
+        player.setDesiredDirection(0);
     }
 
     /**
