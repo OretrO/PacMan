@@ -254,40 +254,35 @@ public final class PacmanGame {
      * Déplacement vers le haut.
      */
     public void moveUp() {
-        player.setVerticalSpeed(-DEFAULT_SPEED);
-        player.setHorizontalSpeed(0);
+        player.setDesiredDirection(1);
     }
 
     /**
      * Déplacement vers le bas.
      */
     public void moveDown() {
-        player.setVerticalSpeed(DEFAULT_SPEED);
-        player.setHorizontalSpeed(0);
+        player.setDesiredDirection(2);
     }
 
     /**
      * Déplacement vers la gauche.
      */
     public void moveLeft() {
-        player.setHorizontalSpeed(-DEFAULT_SPEED);
-        player.setVerticalSpeed(0);
+        player.setDesiredDirection(3);
     }
 
     /**
      * Déplacement vers la droite.
      */
     public void moveRight() {
-        player.setHorizontalSpeed(DEFAULT_SPEED);
-        player.setVerticalSpeed(0);
+        player.setDesiredDirection(4);
     }
 
     /**
      * Arrêt du mouvement.
      */
     public void stopMoving() {
-        player.setHorizontalSpeed(0);
-        player.setVerticalSpeed(0);
+        player.setDesiredDirection(0);
     }
 
     /**
@@ -334,6 +329,11 @@ public final class PacmanGame {
         nbGums--;
         score.set(score.get() + 10);
         removeAnimated(gum);
+        // Système de victoire à partir de 3000 points
+        if (score.get() >= 3000) {
+            gameOver("VICTOIRE ! Vous avez atteint 3000 points.");
+            return;
+        }
         if (nbGums <= 0) {
             // Victoire du niveau : passer au suivant
             currentLevel++;
