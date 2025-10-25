@@ -3,6 +3,7 @@ package fr.univartois.butinfo.r304.pacman.model.animated;
 import fr.univartois.butinfo.r304.pacman.model.IAnimated;
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
+import fr.univartois.butinfo.r304.pacman.model.map.Cell;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
@@ -19,6 +20,31 @@ public class PacMan extends AbstractAnimated {
     private final IntegerProperty lives = new SimpleIntegerProperty(3);
 
     /**
+     * Direction actuelle (0=aucune, 1=haut, 2=bas, 3=gauche, 4=droite)
+     */
+    private int currentDirection = 0;
+
+    /**
+     * Direction souhaitée par le joueur
+     */
+    private int desiredDirection = 0;
+
+    /**
+     * Position cible en X (pour le déplacement case par case)
+     */
+    private double targetX;
+
+    /**
+     * Position cible en Y (pour le déplacement case par case)
+     */
+    private double targetY;
+
+    /**
+     * Indique si Pac-Man est en train de se déplacer vers une case cible
+     */
+    private boolean isMovingToTarget = false;
+
+    /**
      * Crée une nouvelle instance de Pac-Man.
      *
      * @param game Le jeu dans lequel Pac-Man évolue.
@@ -28,6 +54,16 @@ public class PacMan extends AbstractAnimated {
      */
     public PacMan(PacmanGame game, double xPosition, double yPosition, Sprite sprite) {
         super(game, xPosition, yPosition, sprite);
+        this.targetX = xPosition;
+        this.targetY = yPosition;
+    }
+
+    /**
+     * Définit la direction souhaitée par le joueur.
+     * @param direction 1=haut, 2=bas, 3=gauche, 4=droite, 0=arrêt
+     */
+    public void setDesiredDirection(int direction) {
+        this.desiredDirection = direction;
     }
 
     /* ==========================
@@ -125,5 +161,129 @@ public class PacMan extends AbstractAnimated {
     @Override
     public void onDestruction() {
         // Nettoyage final si Pac-Man est retiré du jeu
+    }
+
+    @Override
+    public boolean onStep(long delta) {
+        int spriteSize = game.getSpriteStore().getSpriteSize();
+
+        // Aligner Pac-Man sur la grille s'il n'est pas déjà aligné
+        if (!isMovingToTarget) {
+            alignToGrid(spriteSize);
+
+            // Essayer de prendre la direction souhaitée
+            if (desiredDirection != 0 && canMove(desiredDirection, spriteSize)) {
+                currentDirection = desiredDirection;
+                startMovingInDirection(currentDirection, spriteSize);
+            } else if (currentDirection != 0 && canMove(currentDirection, spriteSize)) {
+                // Continuer dans la direction actuelle
+                startMovingInDirection(currentDirection, spriteSize);
+            } else {
+                // Arrêt du mouvement
+                currentDirection = 0;
+                super.setHorizontalSpeed(0);
+                super.setVerticalSpeed(0);
+                return true;
+            }
+        }
+
+        // Déplacement vers la cible
+        if (isMovingToTarget) {
+            double speed = PacmanGame.DEFAULT_SPEED * delta / 1000.0;
+            double dx = targetX - xPosition.get();
+            double dy = targetY - yPosition.get();
+            double distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance <= speed) {
+                // Arrivé à la cible
+                xPosition.set(targetX);
+                yPosition.set(targetY);
+                isMovingToTarget = false;
+            } else {
+                // Continuer vers la cible
+                double ratio = speed / distance;
+                xPosition.set(xPosition.get() + dx * ratio);
+                yPosition.set(yPosition.get() + dy * ratio);
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Aligne Pac-Man sur la grille.
+     */
+    private void alignToGrid(int spriteSize) {
+        int gridX = (int) Math.round(xPosition.get() / spriteSize) * spriteSize;
+        int gridY = (int) Math.round(yPosition.get() / spriteSize) * spriteSize;
+        xPosition.set(gridX);
+        yPosition.set(gridY);
+        targetX = gridX;
+        targetY = gridY;
+    }
+
+    /**
+     * Vérifie si Pac-Man peut se déplacer dans une direction donnée.
+     */
+    private boolean canMove(int direction, int spriteSize) {
+        int currentCellX = (int) (xPosition.get() / spriteSize);
+        int currentCellY = (int) (yPosition.get() / spriteSize);
+
+        int nextCellX = currentCellX;
+        int nextCellY = currentCellY;
+
+        switch (direction) {
+            case 1: nextCellY--; break; // Haut
+            case 2: nextCellY++; break; // Bas
+            case 3: nextCellX--; break; // Gauche
+            case 4: nextCellX++; break; // Droite
+        }
+
+        // Vérifier les limites
+        if (nextCellX < 0 || nextCellX >= game.getWidth() / spriteSize ||
+            nextCellY < 0 || nextCellY >= game.getHeight() / spriteSize) {
+            return false;
+        }
+
+        // Vérifier s'il y a un mur
+        Cell nextCell = game.getGameMap().getAt(nextCellY, nextCellX);
+        return nextCell.getWall() == null;
+    }
+
+    /**
+     * Démarre le déplacement dans une direction donnée.
+     */
+    private void startMovingInDirection(int direction, int spriteSize) {
+        isMovingToTarget = true;
+
+        int currentCellX = (int) (xPosition.get() / spriteSize);
+        int currentCellY = (int) (yPosition.get() / spriteSize);
+
+        switch (direction) {
+            case 1: // Haut
+                targetX = currentCellX * spriteSize;
+                targetY = (currentCellY - 1) * spriteSize;
+                super.setHorizontalSpeed(0);
+                super.setVerticalSpeed(-PacmanGame.DEFAULT_SPEED);
+                break;
+            case 2: // Bas
+                targetX = currentCellX * spriteSize;
+                targetY = (currentCellY + 1) * spriteSize;
+                super.setHorizontalSpeed(0);
+                super.setVerticalSpeed(PacmanGame.DEFAULT_SPEED);
+                break;
+            case 3: // Gauche
+                targetX = (currentCellX - 1) * spriteSize;
+                targetY = currentCellY * spriteSize;
+                super.setHorizontalSpeed(-PacmanGame.DEFAULT_SPEED);
+                super.setVerticalSpeed(0);
+                break;
+            case 4: // Droite
+                targetX = (currentCellX + 1) * spriteSize;
+                targetY = currentCellY * spriteSize;
+                super.setHorizontalSpeed(PacmanGame.DEFAULT_SPEED);
+                super.setVerticalSpeed(0);
+                break;
+        }
     }
 }
