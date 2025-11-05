@@ -378,11 +378,18 @@ public final class PacmanGame {
      * Supprime tous les objets animé dans le jeu.
      */
     private void clearAnimated() {
+        // Supprimer les objets de l'affichage
+        controller.reset();
+
+        // Appeler les callbacks de destruction
         for (IAnimated animated : animatedObjects) {
             animated.onDespawn();
             animated.onDestruction();
         }
+
+        // Vider les listes
         animatedObjects.clear();
+        movingObjects.clear();
     }
 
     /**
