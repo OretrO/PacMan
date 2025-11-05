@@ -210,9 +210,9 @@ public final class PacmanGame {
         // On commence par enlever tous les éléments mobiles encore présents.
         clearAnimated();
 
-        // Création du joueur sur la carte
+        // Création du joueur sur la carte avec les bons noms d'images
         Sprite pacmanSprite = spriteStore.getSprite(8, List.of(
-            "pacman/right/1", "pacman/right/2", "pacman/right/3"
+            "pacman/open", "pacman/half-open", "pacman/closed"
         ));
         player = new PacMan(this, 0, 0, pacmanSprite);
         animatedObjects.add(player);
@@ -265,6 +265,7 @@ public final class PacmanGame {
      * Déplace le personnage du joueur vers le haut.
      */
     public void moveUp() {
+        if (player == null) return;
         stopMoving();
         player.setVerticalSpeed(-DEFAULT_SPEED);
         player.setRotate(270);
@@ -274,6 +275,7 @@ public final class PacmanGame {
      * Déplace le personnage du joueur vers la droite.
      */
     public void moveRight() {
+        if (player == null) return;
         stopMoving();
         player.setHorizontalSpeed(DEFAULT_SPEED);
         player.setRotate(0);
@@ -283,6 +285,7 @@ public final class PacmanGame {
      * Déplace le personnage du joueur vers le bas.
      */
     public void moveDown() {
+        if (player == null) return;
         stopMoving();
         player.setVerticalSpeed(DEFAULT_SPEED);
         player.setRotate(90);
@@ -292,6 +295,7 @@ public final class PacmanGame {
      * Déplace le personnage du joueur vers la gauche.
      */
     public void moveLeft() {
+        if (player == null) return;
         stopMoving();
         player.setHorizontalSpeed(-DEFAULT_SPEED);
         player.setRotate(180);
@@ -301,6 +305,7 @@ public final class PacmanGame {
      * Arrête le déplacement du joueur.
      */
     public void stopMoving() {
+        if (player == null) return;
         player.setVerticalSpeed(0);
         player.setHorizontalSpeed(0);
     }
