@@ -20,8 +20,12 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import fr.univartois.butinfo.r304.pacman.model.animated.AmbusherMovementStrategy;
+import fr.univartois.butinfo.r304.pacman.model.animated.ChaserMovementStrategy;
 import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
+import fr.univartois.butinfo.r304.pacman.model.animated.PatrolMovementStrategy;
+import fr.univartois.butinfo.r304.pacman.model.animated.RandomMovementStrategy;
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
 import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
 import fr.univartois.butinfo.r304.pacman.model.map.IMapGenerator;
@@ -218,19 +222,37 @@ public final class PacmanGame {
         animatedObjects.add(player);
         spawnAnimated(player);
 
-        // On crée ensuite les fantômes sur la carte
-        Ghost.CouleurFantome[] couleurs = {
-            Ghost.CouleurFantome.ROUGE,
-            Ghost.CouleurFantome.ROSE,
-            Ghost.CouleurFantome.BLEU,
-            Ghost.CouleurFantome.ORANGE
-        };
+        // On crée ensuite les fantômes sur la carte avec leurs stratégies
+        if (nbGhosts >= 1) {
+            // Fantôme Rouge (Blinky) - Poursuiveur direct
+            Ghost redGhost = new Ghost(this, 0, 0, Ghost.CouleurFantome.ROUGE,
+                new ChaserMovementStrategy(this));
+            animatedObjects.add(redGhost);
+            spawnAnimated(redGhost);
+        }
 
-        for (int i = 0; i < nbGhosts && i < couleurs.length; i++) {
-            Ghost ghost = new Ghost(this, 0, 0, couleurs[i]);
-            ghost.setHorizontalSpeed(DEFAULT_SPEED * 0.8);
-            animatedObjects.add(ghost);
-            spawnAnimated(ghost);
+        if (nbGhosts >= 2) {
+            // Fantôme Rose (Pinky) - Embuscade
+            Ghost pinkGhost = new Ghost(this, 0, 0, Ghost.CouleurFantome.ROSE,
+                new AmbusherMovementStrategy(this));
+            animatedObjects.add(pinkGhost);
+            spawnAnimated(pinkGhost);
+        }
+
+        if (nbGhosts >= 3) {
+            // Fantôme Bleu (Inky) - Patrouille avec fuite
+            Ghost blueGhost = new Ghost(this, 0, 0, Ghost.CouleurFantome.BLEU,
+                new PatrolMovementStrategy(this));
+            animatedObjects.add(blueGhost);
+            spawnAnimated(blueGhost);
+        }
+
+        if (nbGhosts >= 4) {
+            // Fantôme Orange (Clyde) - Mouvement aléatoire
+            Ghost orangeGhost = new Ghost(this, 0, 0, Ghost.CouleurFantome.ORANGE,
+                new RandomMovementStrategy());
+            animatedObjects.add(orangeGhost);
+            spawnAnimated(orangeGhost);
         }
     }
 
@@ -266,9 +288,9 @@ public final class PacmanGame {
      */
     public void moveUp() {
         if (player == null) return;
-        stopMoving();
-        player.setVerticalSpeed(-DEFAULT_SPEED);
-        player.setRotate(270);
+        if (player instanceof PacMan) {
+            ((PacMan) player).setDesiredDirection(1); // 1 = haut
+        }
     }
 
     /**
@@ -276,9 +298,9 @@ public final class PacmanGame {
      */
     public void moveRight() {
         if (player == null) return;
-        stopMoving();
-        player.setHorizontalSpeed(DEFAULT_SPEED);
-        player.setRotate(0);
+        if (player instanceof PacMan) {
+            ((PacMan) player).setDesiredDirection(4); // 4 = droite
+        }
     }
 
     /**
@@ -286,9 +308,9 @@ public final class PacmanGame {
      */
     public void moveDown() {
         if (player == null) return;
-        stopMoving();
-        player.setVerticalSpeed(DEFAULT_SPEED);
-        player.setRotate(90);
+        if (player instanceof PacMan) {
+            ((PacMan) player).setDesiredDirection(2); // 2 = bas
+        }
     }
 
     /**
@@ -296,9 +318,9 @@ public final class PacmanGame {
      */
     public void moveLeft() {
         if (player == null) return;
-        stopMoving();
-        player.setHorizontalSpeed(-DEFAULT_SPEED);
-        player.setRotate(180);
+        if (player instanceof PacMan) {
+            ((PacMan) player).setDesiredDirection(3); // 3 = gauche
+        }
     }
 
     /**
@@ -306,8 +328,9 @@ public final class PacmanGame {
      */
     public void stopMoving() {
         if (player == null) return;
-        player.setVerticalSpeed(0);
-        player.setHorizontalSpeed(0);
+        if (player instanceof PacMan) {
+            ((PacMan) player).setDesiredDirection(0); // 0 = arrêt
+        }
     }
 
     /**
