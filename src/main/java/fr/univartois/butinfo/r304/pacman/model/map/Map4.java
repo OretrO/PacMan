@@ -34,18 +34,24 @@ public class Map4 implements IMapGenerator {
 
     @Override
     public GameMap generateMap(int width, int height, ISpriteStore spriteStore) {
-        GameMap map = new GameMap(height, width);
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
+        // Convertir les dimensions de pixels en nombre de cellules
+        int cellWidth = width / spriteStore.getSpriteSize();
+        int cellHeight = height / spriteStore.getSpriteSize();
+
+        GameMap map = new GameMap(cellHeight, cellWidth);
+
+        for (int y = 0; y < cellHeight; y++) {
+            for (int x = 0; x < cellWidth; x++) {
                 Cell cell = new Cell(y, x);
                 cell.spriteProperty().set(spriteStore.getSprite("path"));
                 cell.imageProperty().bind(spriteStore.getSprite("path").imageProperty());
                 map.setAt(y, x, cell);
             }
         }
+
         // Placement des murs selon la matrice
-        for (int y = 0; y < MAZE.length; y++) {
-            for (int x = 0; x < MAZE[0].length; x++) {
+        for (int y = 0; y < MAZE.length && y < cellHeight; y++) {
+            for (int x = 0; x < MAZE[0].length && x < cellWidth; x++) {
                 if (MAZE[y][x] == 1) {
                     map.getAt(y, x).setWall(new Wall(spriteStore.getSprite("wall")));
                 }
