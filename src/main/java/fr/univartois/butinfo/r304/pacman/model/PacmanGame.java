@@ -20,12 +20,15 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
+import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
 import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
 import fr.univartois.butinfo.r304.pacman.model.map.IMapGenerator;
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import javafx.animation.AnimationTimer;
+import javafx.beans.property.SimpleIntegerProperty;
 
 /**
  * La classe {@link PacmanGame} gère une partie du jeu Pac-Man.
@@ -207,15 +210,24 @@ public final class PacmanGame {
         // On commence par enlever tous les éléments mobiles encore présents.
         clearAnimated();
 
-        // TODO On crée le joueur sur la carte.
-        player = null;
+        // Création du joueur sur la carte
+        Sprite pacmanSprite = spriteStore.getSprite(8, List.of(
+            "pacman/right/1", "pacman/right/2", "pacman/right/3"
+        ));
+        player = new PacMan(this, 0, 0, pacmanSprite);
         animatedObjects.add(player);
         spawnAnimated(player);
 
-        // On crée ensuite les fantômes sur la carte.
-        for (int i = 0; i < nbGhosts; i++) {
-            // TODO Créez un fantôme en utilisant votre implémentation.
-            IAnimated ghost = null;
+        // On crée ensuite les fantômes sur la carte
+        Ghost.CouleurFantome[] couleurs = {
+            Ghost.CouleurFantome.ROUGE,
+            Ghost.CouleurFantome.ROSE,
+            Ghost.CouleurFantome.BLEU,
+            Ghost.CouleurFantome.ORANGE
+        };
+
+        for (int i = 0; i < nbGhosts && i < couleurs.length; i++) {
+            Ghost ghost = new Ghost(this, 0, 0, couleurs[i]);
             ghost.setHorizontalSpeed(DEFAULT_SPEED * 0.8);
             animatedObjects.add(ghost);
             spawnAnimated(ghost);
@@ -226,9 +238,12 @@ public final class PacmanGame {
      * Initialise les statistiques de cette partie.
      */
     private void initStatistics() {
-        // TODO Lier les propriétés du joueur avec celles du contrôleur.
-        controller.bindLife(null);
-        controller.bindScore(null);
+        // Lier les propriétés du joueur avec celles du contrôleur
+        if (player instanceof PacMan) {
+            PacMan pacman = (PacMan) player;
+            controller.bindLife(pacman.livesProperty());
+            controller.bindScore(new SimpleIntegerProperty(0));
+        }
     }
 
     /**
