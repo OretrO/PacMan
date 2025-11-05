@@ -1,24 +1,33 @@
-package fr.univartois.butinfo.r304.pacman.model;
+/**
+ * Ce logiciel est distribué à des fins éducatives.
+ *
+ * Il est fourni "tel quel", sans garantie d'aucune sorte, explicite
+ * ou implicite, notamment sans garantie de qualité marchande, d'adéquation
+ * à un usage particulier et d'absence de contrefaçon.
+ * En aucun cas, les auteurs ou titulaires du droit d'auteur ne seront
+ * responsables de tout dommage, réclamation ou autre responsabilité, que ce
+ * soit dans le cadre d'un contrat, d'un délit ou autre, en provenance de,
+ * consécutif à ou en relation avec le logiciel ou son utilisation, ou avec
+ * d'autres éléments du logiciel.
+ *
+ * (c) 2022-2025 Romain Wallon - Université d'Artois.
+ * Tous droits réservés.
+ */
 
-import fr.univartois.butinfo.r304.pacman.model.animated.*;
-import fr.univartois.butinfo.r304.pacman.model.map.Cell;
-import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
-import fr.univartois.butinfo.r304.pacman.model.map.IMapGenerator;
-import fr.univartois.butinfo.r304.pacman.model.map.MapGenerator;
-import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
-import fr.univartois.butinfo.r304.pacman.view.Sprite;
-import javafx.beans.property.IntegerProperty;
-import javafx.beans.property.SimpleIntegerProperty;
+package fr.univartois.butinfo.r304.pacman.model;
 
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import fr.univartois.butinfo.r304.pacman.model.map.Cell;
+import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
+import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
+import fr.univartois.butinfo.r304.pacman.view.Sprite;
+import javafx.animation.AnimationTimer;
+
 /**
  * La classe {@link PacmanGame} gère une partie du jeu Pac-Man.
- *
- * Elle contient le joueur, les fantômes, les pac-gums, et s'occupe des déplacements et
- * de la logique du jeu.
  *
  * @author Romain Wallon
  *
@@ -26,62 +35,80 @@ import java.util.concurrent.CopyOnWriteArrayList;
  */
 public final class PacmanGame {
 
-    /** Générateur de nombres aléatoires pour le jeu. */
+    /**
+     * Le génarateur de nombres aléatoires utilisé dans le jeu.
+     */
     public static final Random RANDOM = new Random();
 
-    /** Vitesse de déplacement par défaut du joueur (pixels/s). */
+    /**
+     * La vitesse de déplacement du joueur (en pixels/s).
+     */
     public static final int DEFAULT_SPEED = 150;
 
-    /** Largeur de la carte en pixels. */
+    /**
+     * La largeur de la carte du jeu (en pixels).
+     */
     private final int width;
 
-    /** Hauteur de la carte en pixels. */
+    /**
+     * La hauteur de la carte du jeu (en pixels).
+     */
     private final int height;
-
-    private IMapGenerator mapGenerator;
 
     /**
      * L'instance de {@link ISpriteStore} permettant de créer les {@link Sprite} du jeu.
      */
     private final ISpriteStore spriteStore;
 
-    /** Carte du jeu. */
+    /**
+     * La carte du jeu.
+     */
     private GameMap gameMap;
 
-    /** Joueur Pac-Man. */
-    private PacMan player;
-
-    /** Nombre de fantômes. */
-    private int nbGhosts;
-
-    /** Nombre de pac-gums. */
-    private int nbGums;
-
-    /** Score du joueur. */
-    private final IntegerProperty score = new SimpleIntegerProperty(0);
-
-    /** Liste des objets en mouvement. */
-    private final List<IAnimated> movingObjects = new CopyOnWriteArrayList<>();
-
-    /** Liste de tous les objets animés. */
-    private final List<IAnimated> animatedObjects = new CopyOnWriteArrayList<>();
-
-    /** Animation principale du jeu. */
-    private GameAnimation animation;
-
-    /** Contrôleur du jeu. */
-    private IPacmanController controller;
-
-    /** Niveau actuel du jeu. */
-    private int currentLevel = 0;
+    /**
+     * Le personnage du joueur.
+     */
+    // TODO Adaptez le type de cet attribut pour correspondre à votre implémentation.
+    private IAnimated player;
 
     /**
-     * Crée une partie Pac-Man.
+     * Le nombre de fantômes initialement dans le jeu.
+     */
+    private int nbGhosts;
+
+    /**
+     * Le nombre de pac-gommes initialement dans le jeu.
+     */
+    private int nbGums;
+
+    /**
+     * La liste des objets mobiles du jeu.
+     */
+    private final List<IAnimated> movingObjects = new CopyOnWriteArrayList<>();
+
+    /**
+     * La liste des objets animés du jeu.
+     */
+    private final List<IAnimated> animatedObjects = new CopyOnWriteArrayList<>();
+
+    /**
+     * L'animation du jeu, qui s'assure que les différents objets évoluent.
+     */
+    private final AnimationTimer animation = new GameAnimation(movingObjects, animatedObjects);
+
+    /**
+     * Le contrôleur du jeu.
+     */
+    private IPacmanController controller;
+
+    /**
+     * Crée une nouvelle instance de PacmanGame.
      *
-     * @param gameWidth largeur de la fenêtre
-     * @param gameHeight hauteur de la fenêtre
-     * @param spriteStore stockage des sprites
-     * @param nbGhosts nombre de fantômes
+     * @param gameWidth La largeur de la carte du jeu.
+     * @param gameHeight La hauteur de la carte du jeu.
+     * @param spriteStore L'instance de {@link ISpriteStore} permettant de créer les
+     *        {@link Sprite} du jeu.
+     * @param nbGhosts Le nombre de fantômes dans le jeu.
      */
     public PacmanGame(int gameWidth, int gameHeight, ISpriteStore spriteStore, int nbGhosts) {
         this.width = gameWidth;
@@ -91,43 +118,45 @@ public final class PacmanGame {
     }
 
     /**
-     * Définit le contrôleur.
+     * Modifie le contrôleur avec lequel interagir pour mettre à jour l'affichage.
      *
-     * @param controller Le contrôleur du jeu
+     * @param controller Le contrôleur avec lequel interagir.
      */
     public void setController(IPacmanController controller) {
         this.controller = controller;
     }
 
     /**
-     * Donne le sprite store.
+     * Donne l'instance de {@link ISpriteStore} permettant de créer les {@link Sprite} du
+     * jeu.
      *
-     * @return Le stockage des sprites
+     * @return L'instance de {@link ISpriteStore} permettant de créer les {@link Sprite}
+     *         du jeu.
      */
     public ISpriteStore getSpriteStore() {
         return spriteStore;
     }
 
     /**
-     * Donne la largeur.
+     * Donne la largeur de la carte du jeu (en pixels).
      *
-     * @return La largeur de la fenêtre
+     * @return La largeur de la carte du jeu.
      */
     public int getWidth() {
         return width;
     }
 
     /**
-     * Donne la hauteur.
+     * Donne la hauteur de la carte du jeu (en pixels).
      *
-     * @return La hauteur de la fenêtre
+     * @return La hauteur de la carte du jeu.
      */
     public int getHeight() {
         return height;
     }
 
     /**
-     * Prépare la partie avant démarrage.
+     * Prépare une partie de Pac-Man avant qu'elle ne démarre.
      */
     public void prepare() {
         gameMap = createMap();
@@ -135,260 +164,231 @@ public final class PacmanGame {
     }
 
     /**
-     * Crée la carte du jeu en fonction du niveau actuel.
-     * Chaque niveau a une configuration de labyrinthe différente.
+     * Crée la carte du jeu, en respectant les dimensions de la fenêtre.
      *
-     * @return La carte générée
+     * @return La carte du jeu ayant été créée.
      */
     private GameMap createMap() {
-        int cellSize = spriteStore.getSpriteSize();
-        int widthInCells = width / cellSize;
-        int heightInCells = height / cellSize;
-        if (mapGenerator == null) {
-            mapGenerator = new MapGenerator();  // Valeur par défaut
-        }
-
-        return mapGenerator.generateMap(widthInCells, heightInCells, spriteStore);
-    }
-
-    public void setMapGenerator(IMapGenerator mapGenerator) {
-        this.mapGenerator = mapGenerator;
+        // TODO Utilisez le générateur de cartes que vous avez écrit pour créer une carte.
+        return null;
     }
 
     /**
-     * Démarre la partie.
+     * Démarre la partie de Pac-Man.
      */
     public void start() {
         prepare();
         createAnimated();
         initStatistics();
-        startGameLoop();
-    }
-
-    /**
-     * Initialise le joueur, les fantômes et les pac-gums.
-     * Les fantômes utilisent différentes stratégies selon le niveau et leur index.
-     */
-    private void createAnimated() {
-        clearAnimated();
-        nbGums = 0;
-        score.set(0);
-
-        // Pac-Man
-        List<String> frames = List.of("pacman/closed", "pacman/half-open", "pacman/open", "pacman/half-open");
-        Sprite pacSprite = spriteStore.getSprite(4, frames);
-        player = new PacMan(this, 0, 0, pacSprite);
-        animatedObjects.add(player);
-        movingObjects.add(player);
-        spawnAnimated(player);
-
-        // Fantômes : 1 chasseur, 2 embusqueurs, 1 patrouilleur
-        for (int i = 0; i < nbGhosts; i++) {
-            Ghost.CouleurFantome couleur;
-            GhostMovementStrategy strategy;
-
-            // Répartition des rôles selon les règles du Pac-Man
-            switch (i % 4) {
-                case 0:
-                    // Blinky (Rouge) : Poursuit directement Pac-Man
-                    couleur = Ghost.CouleurFantome.ROUGE;
-                    strategy = new ChaserMovementStrategy(this);
-                    break;
-                case 1:
-                    // Pinky (Rose) : Embusqueur qui anticipe
-                    couleur = Ghost.CouleurFantome.ROSE;
-                    strategy = new AmbusherMovementStrategy(this);
-                    break;
-                case 2:
-                    // Inky (Bleu) : Deuxième embusqueur
-                    couleur = Ghost.CouleurFantome.BLEU;
-                    strategy = new AmbusherMovementStrategy(this);
-                    break;
-                default:
-                    // Clyde (Orange) : Alterne entre poursuite et fuite
-                    couleur = Ghost.CouleurFantome.ORANGE;
-                    strategy = new PatrolMovementStrategy(this);
-                    break;
-            }
-
-            Ghost ghost = new Ghost(this, 0, 0, couleur, strategy);
-            animatedObjects.add(ghost);
-            movingObjects.add(ghost);
-            spawnAnimated(ghost);
-        }
-
-        // Pac-gums
-        for (Cell cell : gameMap.getEmptyCells()) {
-            int x = cell.getColumn() * spriteStore.getSpriteSize();
-            int y = cell.getRow() * spriteStore.getSpriteSize();
-            PacGum gum = new PacGum(this, x, y, spriteStore.getSprite("pacgum"));
-            addAnimated(gum);
-            nbGums++;
-        }
-    }
-
-    /**
-     * Lie les statistiques du joueur à la vue.
-     */
-    private void initStatistics() {
-        controller.bindLife(player.livesProperty());
-        controller.bindScore(score);
-    }
-
-    /**
-     * Place un objet animé sur la carte.
-     *
-     * @param animated L'objet à placer
-     */
-    private void spawnAnimated(IAnimated animated) {
-        List<Cell> cells = gameMap.getEmptyCells();
-        if (!cells.isEmpty()) {
-            Cell cell = cells.get(RANDOM.nextInt(cells.size()));
-            animated.setX(cell.getColumn() * spriteStore.getSpriteSize());
-            animated.setY(cell.getRow() * spriteStore.getSpriteSize());
-            addAnimated(animated);
-        }
-    }
-
-    /**
-     * Déplacement vers le haut.
-     */
-    public void moveUp() {
-        player.setDesiredDirection(1);
-    }
-
-    /**
-     * Déplacement vers le bas.
-     */
-    public void moveDown() {
-        player.setDesiredDirection(2);
-    }
-
-    /**
-     * Déplacement vers la gauche.
-     */
-    public void moveLeft() {
-        player.setDesiredDirection(3);
-    }
-
-    /**
-     * Déplacement vers la droite.
-     */
-    public void moveRight() {
-        player.setDesiredDirection(4);
-    }
-
-    /**
-     * Arrêt du mouvement.
-     */
-    public void stopMoving() {
-        player.setDesiredDirection(0);
-    }
-
-    /**
-     * Ajoute un objet animé.
-     *
-     * @param obj L'objet à ajouter
-     */
-    public void addAnimated(IAnimated obj) {
-        animatedObjects.add(obj);
-        controller.addAnimated(obj);
-        obj.onSpawn();
-    }
-
-    /**
-     * Retire un objet animé.
-     *
-     * @param obj L'objet à retirer
-     */
-    public void removeAnimated(IAnimated obj) {
-        animatedObjects.remove(obj);
-        movingObjects.remove(obj);
-        obj.onDespawn();
-        obj.onDestruction();
-    }
-
-    /**
-     * Vide toutes les listes d'objets animés.
-     */
-    private void clearAnimated() {
-        for (IAnimated obj : animatedObjects) {
-            obj.onDespawn();
-            obj.onDestruction();
-        }
-        animatedObjects.clear();
-        movingObjects.clear();
-    }
-
-    /**
-     * Signale qu'une pac-gum a été mangée.
-     *
-     * @param gum La pac-gum mangée
-     */
-    public void pacGumEaten(IAnimated gum) {
-        nbGums--;
-        score.set(score.get() + 10);
-        removeAnimated(gum);
-        // Système de victoire à partir de 3000 points
-        if (score.get() >= 3000) {
-            gameOver("VICTOIRE ! Vous avez atteint 3000 points.");
-            return;
-        }
-        if (nbGums <= 0) {
-            // Victoire du niveau : passer au suivant
-            currentLevel++;
-            gameOver("NIVEAU " + currentLevel + " TERMINÉ! NIVEAU SUIVANT...");
-        }
-    }
-
-    /**
-     * Signale que le joueur est mort.
-     */
-    public void playerIsDead() {
-        if (player.livesProperty().get() <= 0) {
-            // Partie gratuite ! Réinitialiser et recommencer
-            currentLevel = 0;
-            gameOver("GAME OVER! PARTIE GRATUITE - APPUYEZ SUR UNE TOUCHE");
-        } else {
-            gameOver("VIE PERDUE! VIES RESTANTES: " + player.livesProperty().get());
-        }
-    }
-
-    /**
-     * Termine la partie.
-     *
-     * @param message Le message de fin
-     */
-    private void gameOver(String message) {
-        if (animation != null) {
-            animation.stop();
-        }
-        controller.gameOver(message);
-    }
-
-    /**
-     * Lance la boucle de mise à jour des objets animés.
-     */
-    private void startGameLoop() {
-        animation = new GameAnimation(movingObjects, animatedObjects);
         animation.start();
     }
 
     /**
-     * Récupère le joueur.
-     *
-     * @return Le joueur Pac-Man
+     * Crée les différents objets animés présents au début de la partie.
      */
-    public PacMan getPlayer() {
-        return player;
+    private void createAnimated() {
+        // On commence par enlever tous les éléments mobiles encore présents.
+        clearAnimated();
+
+        // TODO On crée le joueur sur la carte.
+        player = null;
+        animatedObjects.add(player);
+        spawnAnimated(player);
+
+        // On crée ensuite les fantômes sur la carte.
+        for (int i = 0; i < nbGhosts; i++) {
+            // TODO Créez un fantôme en utilisant votre implémentation.
+            IAnimated ghost = null;
+            ghost.setHorizontalSpeed(DEFAULT_SPEED * 0.8);
+            animatedObjects.add(ghost);
+            spawnAnimated(ghost);
+        }
     }
 
     /**
-     * Récupère la carte du jeu.
-     *
-     * @return La carte du jeu
+     * Initialise les statistiques de cette partie.
      */
+    private void initStatistics() {
+        // TODO Lier les propriétés du joueur avec celles du contrôleur.
+        controller.bindLife(null);
+        controller.bindScore(null);
+    }
+
+    /**
+     * Fait apparaître un objet animé sur la carte du jeu.
+     *
+     * @param animated L'objet à faire apparaître.
+     */
+    private void spawnAnimated(IAnimated animated) {
+        List<Cell> spawnableCells = gameMap.getEmptyCells();
+        if (!spawnableCells.isEmpty()) {
+            Cell cell = spawnableCells.get(RANDOM.nextInt(spawnableCells.size()));
+            animated.setX(cell.getColumn() * spriteStore.getSpriteSize());
+            animated.setY(cell.getRow() * spriteStore.getSpriteSize());
+            addMoving(animated);
+        }
+    }
+
+    /**
+     * Déplace le personnage du joueur vers le haut.
+     */
+    public void moveUp() {
+        stopMoving();
+        player.setVerticalSpeed(-DEFAULT_SPEED);
+        player.setRotate(270);
+    }
+
+    /**
+     * Déplace le personnage du joueur vers la droite.
+     */
+    public void moveRight() {
+        stopMoving();
+        player.setHorizontalSpeed(DEFAULT_SPEED);
+        player.setRotate(0);
+    }
+
+    /**
+     * Déplace le personnage du joueur vers le bas.
+     */
+    public void moveDown() {
+        stopMoving();
+        player.setVerticalSpeed(DEFAULT_SPEED);
+        player.setRotate(90);
+    }
+
+    /**
+     * Déplace le personnage du joueur vers la gauche.
+     */
+    public void moveLeft() {
+        stopMoving();
+        player.setHorizontalSpeed(-DEFAULT_SPEED);
+        player.setRotate(180);
+    }
+
+    /**
+     * Arrête le déplacement du joueur.
+     */
+    public void stopMoving() {
+        player.setVerticalSpeed(0);
+        player.setHorizontalSpeed(0);
+    }
+
+    /**
+     * Récupére la cellule correspondant à la position d'un objet mobile.
+     * Il s'agit de la cellule sur laquelle l'objet en question occupe le plus de place.
+     *
+     * @param animated L'objet mobile dont la cellule doit être récupérée.
+     *
+     * @return La cellule occupée par l'objet mobile.
+     */
+    private Cell getCellOf(IAnimated animated) {
+        // On commence par récupérer la position du centre de l'objet.
+        int midX = animated.getX() + (animated.getWidth() / 2);
+        int midY = animated.getY() + (animated.getHeight() / 2);
+        return getCellAt(midX, midY);
+    }
+
+    /**
+     * Donne la cellule à la position donnée sur la carte.
+     *
+     * @param x La position en x de la cellule.
+     * @param y La position en y de la cellule.
+     *
+     * @return La cellule à la position donnée.
+     */
+    public Cell getCellAt(int x, int y) {
+        // On traduit cette position en position dans la carte.
+        int row = y / spriteStore.getSpriteSize();
+        int column = x / spriteStore.getSpriteSize();
+
+        // On récupère enfin la cellule à cette position dans la carte.
+        return gameMap.getAt(row, column);
+    }
+
+    /**
+     * Ajoute un objet mobile dans le jeu.
+     *
+     * @param object L'objet à ajouter.
+     */
+    public void addMoving(IAnimated object) {
+        movingObjects.add(object);
+        addAnimated(object);
+    }
+
+    /**
+     * Ajoute un objet animé dans le jeu.
+     *
+     * @param object L'objet à ajouter.
+     */
+    public void addAnimated(IAnimated object) {
+        animatedObjects.add(object);
+        controller.addAnimated(object);
+        object.onSpawn();
+    }
+
+    /**
+     * Supprime un objet animé dans le jeu.
+     *
+     * @param object L'objet à supprimer.
+     */
+    public void removeAnimated(IAnimated object) {
+        animatedObjects.remove(object);
+        object.onDespawn();
+        object.onDestruction();
+    }
+
+    /**
+     * Supprime tous les objets animé dans le jeu.
+     */
+    private void clearAnimated() {
+        for (IAnimated animated : animatedObjects) {
+            animated.onDespawn();
+            animated.onDestruction();
+        }
+        animatedObjects.clear();
+    }
+
+    /**
+     * Indique que le joueur a mangé une pac-gomme.
+     *
+     * @param gum La pac-gomme qui a été mangée.
+     */
+    public void pacGumEaten(IAnimated gum) {
+        nbGums--;
+        removeAnimated(gum);
+
+        if (nbGums <= 0) {
+            gameOver("YOU WIN!");
+        }
+    }
+
+    /**
+     * Termine la partie lorsque le joueur est tué.
+     */
+    public void playerIsDead() {
+        gameOver("YOU HAVE BEEN KILLED!");
+    }
+
+    /**
+     * Termine la partie en cours.
+     *
+     * @param message Le message indiquant le résultat de la partie.
+     */
+    private void gameOver(String message) {
+        animation.stop();
+        controller.gameOver(message);
+    }
+
     public GameMap getGameMap() {
         return gameMap;
+    }
+
+    /**
+     * Récupère le joueur de la partie.
+     *
+     * @return Le joueur.
+     */
+    public IAnimated getPlayer() {
+        return player;
     }
 }

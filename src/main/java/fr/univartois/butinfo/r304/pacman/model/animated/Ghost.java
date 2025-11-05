@@ -314,6 +314,21 @@ public class Ghost extends AbstractAnimated{
         other.onCollisionWithGhost(this);
     }
 
+    @Override
+    public void onCollisionWithPacMan(PacMan pacMan) {
+
+    }
+
+    @Override
+    public void onCollisionWithGhost(Ghost ghost) {
+
+    }
+
+    @Override
+    public void onCollisionWithPacGum(PacGum pacGum) {
+
+    }
+
     private void chooseRandomDirection() {
         boolean horizontal = PacmanGame.RANDOM.nextBoolean();
         double speed = PacmanGame.DEFAULT_SPEED * 0.8;

@@ -1,7 +1,5 @@
 # *Pac-Man* en JavaFX
 
-chef du groupe : **Nathan Plouvin**
-
 ## Description
 
 Ce projet fournit une implémentation de base du jeu *Pac-Man* en *JavaFX*.
@@ -17,9 +15,11 @@ que *Developer* pour vous permettre de travailler ensemble sur ce projet.
 Vous pouvez retrouver ci-dessous les liens vers les sujets de TP vous guidant
 dans le développement de votre projet :
 
-- [Lancement du projet](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/TP03)
-- [Des patrons de conception dans *Pac-Man* (1)](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/TP04)
-- [Des patrons de conception dans *Pac-Man* (2)](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/TP05)
+- [Lancement du projet](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/tp/TP03)
+- [Des patrons de conception dans *Pac-Man* (1)](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/tp/TP04)
+- [Des patrons de conception dans *Pac-Man* (2)](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/tp/TP05)
+- [Des patrons de conception dans *Pac-Man* (3)](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/tp/TP06)
+- [Bonnes pratiques de la POO dans le projet *Pac-Man*](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/tp/TP07)
 
 ## Diagramme de classes
 
@@ -321,24 +321,24 @@ PacmanController o-- "1" PacmanGame
 
 ### Jalon n°1 - TP n°3
 
-| Fonctionnalité                          | Terminée ? | Auteur(s)                                          |
-|-----------------------------------------|------------|----------------------------------------------------|
-| Gestion des collisions spécifiques      | ✅          | Membre n°1 Tristan - Interface IAnimated complétée |
-| Représentation des pac-gommes           | ✅          | Membre n°1 Tristan - Classe PacGum implémentée     |
-| Représentation de Pac-Man               | ✅          | Membre n°2 Mathéo - Classe PacMan avec vies        |
-| Intégration de Pac-Man dans la partie   | ✅          | Membre n°2 Mathéo - Sprite animé et contrôles      |
-| Représentation des fantômes             | ✅          | Membre n°3 Nathan - Classe Ghost avec couleurs     |
-| Intégration des fantômes dans la partie | ✅          | Membre n°3 Nathan - Animation aléatoire            |
-| Création de la carte du jeu             | ✅          | Membre n°4 Tristan - MapGenerator avec murs        |
-| Ajout des pac-gommes sur la carte       | ✅          | Membre n°4 Tristan - Placement sur cases vides     |
+| Fonctionnalité                             | Terminée ? | Auteur(s)                                     |
+| ------------------------------------------ | ---------- | --------------------------------------------- |
+| Gestion des collisions spécifiques         |            |                                               |
+| Représentation des pac-gommes              |            |                                               |
+| Représentation de Pac-Man                  |            |                                               |
+| Intégration de Pac-Man dans la partie      |            |                                               |
+| Représentation des fantômes                |            |                                               |
+| Intégration des fantômes dans la partie    |            |                                               |
+| Création de la carte du jeu                |            |                                               |
+| Ajout des pac-gommes sur la carte          |            |                                               |
 
 ### Jalon n°2 - TP n°4
 
-| Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s)       |
-|--------------------------------------------|------------------------|------------|-----------------|
-| Variantes de génération de labyrinthe      |                        | ✅          | Nathan Plouvin  |
-| Complétion d'un labyrinthe existant        |                        | ✅          | Tristan Bras    |
-| Variantes de déplacement pour les fantômes | Stratégie              | ✅          | Mathéo.Kmieciak |
+| Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s)                                     |
+| ------------------------------------------ | ---------------------- | ---------- | --------------------------------------------- |
+| Variantes de génération de labyrinthe      |                        |            |                                               |
+| Complétion d'un labyrinthe existant        |                        |            |                                               |
+| Variantes de déplacement pour les fantômes |                        |            |                                               |
 
 ### Jalon n°3 - TP n°5
 
@@ -355,4 +355,22 @@ PacmanController o-- "1" PacmanGame
 
 ### Jalon n°4 - TP n°6
 
-*À venir...*
+| Fonctionnalité                                       | Patron de Conception ? | Terminée ? | Auteur(s)                                     |
+| ---------------------------------------------------- | ---------------------- | ---------- | --------------------------------------------- |
+| Définition d'un seul `SpriteStore`                   |                        |            |                                               |
+| Définition d'une seule instance quand c'est possible |                        |            |                                               |
+| Ajout des bonus de vitesse sur Pac-Man               |                        |            |                                               |
+| Ajout des bonus de vitesse sur les fantômes          |                        |            |                                               |
+| Ajout des bonus de score                             |                        |            |                                               |
+| Ajout des bonus multiples                            |                        |            |                                               |
+| Gestion des différents niveaux                       |                        |            |                                               |
+
+
+### Jalon n°5 - TP n°7
+
+| Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s)                                     |
+| ------------------------------------------ | ---------------------- | ---------- | --------------------------------------------- |
+| Correction des avertissements              |                        |            |                                               |
+| Correction des défauts sur *SonarQube*     |                        |            |                                               |
+| Rangement des classes en paquetages        |                        |            |                                               |
+| Modularisation du projet                   |                        |            |                                               |

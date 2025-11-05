@@ -1,5 +1,6 @@
 package fr.univartois.butinfo.r304.pacman.model.animated;
 
+import fr.univartois.butinfo.r304.pacman.model.IAnimated;
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
 
 /**
@@ -17,7 +18,11 @@ public class PatrolMovementStrategy implements GhostMovementStrategy {
 
     @Override
     public void chooseDirection(Ghost ghost) {
-        PacMan pacman = game.getPlayer();
+        IAnimated pacman = game.getPlayer();
+
+        if (pacman == null) {
+            return; // Sécurité si le joueur n'existe pas encore
+        }
 
         int ghostX = ghost.getX();
         int ghostY = ghost.getY();
