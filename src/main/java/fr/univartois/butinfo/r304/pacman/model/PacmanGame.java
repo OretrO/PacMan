@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import fr.univartois.butinfo.r304.pacman.model.animated.*;
 import fr.univartois.butinfo.r304.pacman.model.animated.AmbusherMovementStrategy;
 import fr.univartois.butinfo.r304.pacman.model.animated.ChaserMovementStrategy;
 import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
@@ -405,18 +406,31 @@ public final class PacmanGame {
      * Supprime tous les objets animé dans le jeu.
      */
     private void clearAnimated() {
-        // Supprimer les objets de l'affichage
-        controller.reset();
-
-        // Appeler les callbacks de destruction
+        // Sauvegarder les pac-gums avant de nettoyer
+        List<IAnimated> pacGums = new java.util.ArrayList<>();
         for (IAnimated animated : animatedObjects) {
-            animated.onDespawn();
-            animated.onDestruction();
+            if (animated instanceof PacGum || animated instanceof MegaPacGum) {
+                pacGums.add(animated);
+            }
         }
 
-        // Vider les listes
-        animatedObjects.clear();
-        movingObjects.clear();
+        // Nettoyer complètement l'affichage
+        controller.reset();
+
+        // Supprimer seulement Pac-Man et les fantômes des listes
+        for (IAnimated animated : List.copyOf(animatedObjects)) {
+            if (animated instanceof PacMan || animated instanceof Ghost) {
+                animatedObjects.remove(animated);
+                movingObjects.remove(animated);
+                animated.onDespawn();
+                animated.onDestruction();
+            }
+        }
+
+        // Ré-ajouter les pac-gums à l'affichage
+        for (IAnimated pacGum : pacGums) {
+            controller.addAnimated(pacGum);
+        }
     }
 
     /**
@@ -462,4 +476,38 @@ public final class PacmanGame {
     public IAnimated getPlayer() {
         return player;
     }
+    public void onMegaPacGumEaten() {
+        nbGums--;
+        if (player instanceof PacMan) {
+            PacMan pacman = (PacMan) player;
+            // Augmenter le score (ajustez la méthode selon votre implémentation)
+            // pacman.addToScore(50);
+        }
+
+        if (nbGums <= 0) {
+            gameOver("YOU WIN!");
+        }
+    }
+    private void placePacGums() {
+        nbGums = 0;
+        for (int row = 0; row < gameMap.getHeight(); row++) {
+            for (int col = 0; col < gameMap.getWidth(); col++) {
+                Cell cell = gameMap.getAt(row, col);
+                if (cell.getWall() == null) { // Si c'est un chemin
+                    double x = col * spriteStore.getSpriteSize();
+                    double y = row * spriteStore.getSpriteSize();
+
+                    if (Math.random() < 0.1) { // 10% de chance de placer une méga-gomme
+                        addAnimated(new MegaPacGum(this, x, y, spriteStore.getSprite("megagum")));
+                    } else {
+                        addAnimated(new PacGum(this, x, y, spriteStore.getSprite("pacgum")));
+                    }
+                    nbGums++;
+                }
+            }
+        }
+    }
+
+
+
 }

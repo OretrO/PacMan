@@ -40,5 +40,10 @@ public class PacGum extends AbstractAnimated {
     public void onCollisionWithPacGum(PacGum pacGum) {
 
     }
+    @Override
+    public void onCollisionWithMegaPacGum(MegaPacGum megaPacGum) {
+        // Pas d'interaction par défaut
+    }
+
 
 }

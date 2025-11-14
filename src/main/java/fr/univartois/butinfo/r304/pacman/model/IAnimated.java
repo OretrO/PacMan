@@ -16,6 +16,7 @@
 
 package fr.univartois.butinfo.r304.pacman.model;
 
+import fr.univartois.butinfo.r304.pacman.model.animated.MegaPacGum;
 import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
 import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.animated.PacGum;
@@ -286,6 +287,8 @@ public interface IAnimated {
      * @param pacGum Le {@link PacGum} avec lequel cet objet est entré en collision.
      */
     void onCollisionWithPacGum(PacGum pacGum);
+    void onCollisionWithMegaPacGum(MegaPacGum megaPacGum);
+
 
 
 }

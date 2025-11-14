@@ -286,4 +286,9 @@ public class PacMan extends AbstractAnimated {
                 break;
         }
     }
+    @Override
+    public void onCollisionWithMegaPacGum(MegaPacGum megaPacGum) {
+        // Pas d'interaction par défaut
+    }
+
 }
