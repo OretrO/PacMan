@@ -17,6 +17,7 @@ import fr.univartois.butinfo.r304.pacman.model.animated.PacGum;
 import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
 import fr.univartois.butinfo.r304.pacman.model.animated.PatrolMovementStrategy;
 import fr.univartois.butinfo.r304.pacman.model.animated.RandomMovementStrategy;
+import fr.univartois.butinfo.r304.pacman.model.ghost.state.IGhostState;
 import fr.univartois.butinfo.r304.pacman.model.ghost.state.VulnerableState;
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
 import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
@@ -84,7 +85,7 @@ public final class PacmanGame {
     /**
      * Le nombre de pac-gommes initialement dans le jeu.
      */
-    private int nbGums = 0; // Initialisé à 0
+    private int nbGums = 0;
 
     /**
      * Le score actuel du joueur.
@@ -126,7 +127,7 @@ public final class PacmanGame {
         this.height = gameHeight;
         this.spriteStore = spriteStore;
         this.nbGhosts = nbGhosts;
-        this.nbGums = 0; // S'assurer de l'initialisation
+        this.nbGums = 0;
     }
 
     /**
@@ -219,7 +220,6 @@ public final class PacmanGame {
                 "pacman/open", "pacman/half-open", "pacman/closed"
         ));
         player = new PacMan(this, 0, 0, pacmanSprite);
-        // Ne pas ajouter 'player' à 'animatedObjects' ici,
         // 'spawnAnimated' s'en charge via 'addMoving'
         spawnAnimated(player);
 
@@ -275,8 +275,11 @@ public final class PacmanGame {
                             (r >= gameMap.getHeight() - 2 && (c < 2 || c >= gameMap.getWidth() - 2));
 
                     // Ne pas mettre de gomme là où le joueur ou les fantômes spawnent
-                    // (Simplification : on assume qu'ils spawnent en (0,0) et sont déplacés)
-                    boolean isSpawn = (r < 2 && c < 2); // Zone de spawn simple
+                    boolean isSpawn = false;
+                    if (player != null && (Math.abs(player.getX() - x) < spriteStore.getSpriteSize()) && (Math.abs(player.getY() - y) < spriteStore.getSpriteSize())) {
+                        isSpawn = true;
+                    }
+
 
                     if (isCorner && !isSpawn) {
                         MegaPacGum megaGum = new MegaPacGum(this, x, y, megaPacGumSprite);
@@ -319,8 +322,19 @@ public final class PacmanGame {
         List<Cell> spawnableCells = gameMap.getEmptyCells();
         if (!spawnableCells.isEmpty()) {
             Cell cell = spawnableCells.get(RANDOM.nextInt(spawnableCells.size()));
-            animated.setX(cell.getColumn() * spriteStore.getSpriteSize());
-            animated.setY(cell.getRow() * spriteStore.getSpriteSize());
+            double spawnX = cell.getColumn() * spriteStore.getSpriteSize();
+            double spawnY = cell.getRow() * spriteStore.getSpriteSize();
+
+            animated.setX(spawnX);
+            animated.setY(spawnY);
+
+            // --- MODIFICATION ICI ---
+            // On mémorise le point de spawn si c'est un fantôme
+            if (animated instanceof Ghost) {
+                ((Ghost) animated).setOrigin(spawnX, spawnY);
+            }
+            // --- FIN MODIFICATION ---
+
             addMoving(animated);
         }
     }
@@ -502,7 +516,7 @@ public final class PacmanGame {
         for (IAnimated animated : animatedObjects) {
             if (animated instanceof Ghost) {
                 // Utilise le setter de l'état
-                ((Ghost) animated).setState(new VulnerableState());
+                ((Ghost) animated).setState((IGhostState) new VulnerableState());
             }
         }
     }

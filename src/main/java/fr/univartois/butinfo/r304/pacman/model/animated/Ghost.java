@@ -25,8 +25,13 @@ public class Ghost extends AbstractAnimated{
     }
 
     private final CouleurFantome couleur;
-    private final double originX;
-    private final double originY;
+
+    // --- MODIFICATIONS ICI ---
+    // Ils ne sont plus 'final' et ne sont plus initialisés ici.
+    private double originX;
+    private double originY;
+    // --- FIN MODIFICATIONS ---
+
     private boolean destroyed = false;
 
     // Stratégie de déplacement du fantôme
@@ -85,10 +90,14 @@ public class Ghost extends AbstractAnimated{
         this.movementStrategy = strategy;
     }
 
-    {
-        originX = getX();
-        originY = getY();
-    }
+    // --- MODIFICATION ICI ---
+    // Le bloc d'initialisation a été supprimé.
+    // {
+    //    originX = getX();
+    //    originY = getY();
+    // }
+    // --- FIN MODIFICATION ---
+
 
     private static final long CHANGE_INTERVAL_MS = 500; // Réduit pour plus de réactivité
     private long elapsedSinceChange = 0;
@@ -123,6 +132,18 @@ public class Ghost extends AbstractAnimated{
     public CouleurFantome getCouleur() {
         return couleur;
     }
+
+    // --- NOUVELLE MÉTHODE ---
+    /**
+     * Définit la position d'origine (spawn) de ce fantôme.
+     * @param x position x
+     * @param y position y
+     */
+    public void setOrigin(double x, double y) {
+        this.originX = x;
+        this.originY = y;
+    }
+    // --- FIN NOUVELLE MÉTHODE ---
 
     public double getOriginX() {
         return originX;

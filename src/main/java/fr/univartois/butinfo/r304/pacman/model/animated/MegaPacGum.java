@@ -4,7 +4,7 @@ import fr.univartois.butinfo.r304.pacman.model.IAnimated;
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 
-public class MegaPacGum extends AbstractAnimated{
+public class MegaPacGum extends AbstractAnimated {
 
     public MegaPacGum(PacmanGame game, double xPosition, double yPosition, Sprite sprite) {
         super(game, xPosition, yPosition, sprite);

@@ -154,6 +154,7 @@ public class PacMan extends AbstractAnimated {
      * Gère la collision avec une MegaPacGum.
      * Cette méthode est appelée par `MegaPacGum.onCollisionWith(this)`.
      */
+    @Override
     public void onCollisionWithMegaPacGum(MegaPacGum megaPacGum) {
         if (!megaPacGum.isDestroyed()) {
             megaPacGum.setDestroyed(true);

@@ -6,7 +6,7 @@ import fr.univartois.butinfo.r304.pacman.model.ghost.movement.GoToOriginStrategy
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 
-public class FleeingState implements IGhostState {
+public class FleeingState implements fr.univartois.butinfo.r304.pacman.model.ghost.state.IGhostState {
 
     @Override
     public void onCollisionWithPacMan(Ghost ghost, PacMan pacman) {
@@ -15,28 +15,30 @@ public class FleeingState implements IGhostState {
 
     @Override
     public void onStep(Ghost ghost, long timeDelta) {
-        // Vérifie si le fantôme est revenu à sa position d'origine
-        // Note: 'getOriginX/Y' peut renvoyer 0 si le fantôme a été spawn aléatoirement.
-        // Une meilleure approche serait de stocker une "maison" pour les fantômes.
-        double originX = ghost.getGame().getWidth() / 2.0; // Point de respawn central
-        double originY = ghost.getGame().getHeight() / 2.0;
+        // --- MODIFICATION ICI ---
+        // On utilise le VRAI point d'origine du fantôme
+        double originX = ghost.getOriginX();
+        double originY = ghost.getOriginY();
 
         double dist = Math.hypot(ghost.getX() - originX, ghost.getY() - originY);
 
         // Si assez proche, redevient invulnérable
         if (dist < ghost.getGame().getSpriteStore().getSpriteSize()) {
-            ghost.setState(new InvulnerableState());
+            ghost.setState(new fr.univartois.butinfo.r304.pacman.model.ghost.state.InvulnerableState());
         }
+        // --- FIN MODIFICATION ---
     }
 
     @Override
     public void onEnterState(Ghost ghost) {
-        // Point de respawn central
-        double originX = ghost.getGame().getWidth() / 2.0;
-        double originY = ghost.getGame().getHeight() / 2.0;
+        // --- MODIFICATION ICI ---
+        // On cible le VRAI point d'origine
+        double originX = ghost.getOriginX();
+        double originY = ghost.getOriginY();
 
         // Change la stratégie pour retourner à l'origine
         ghost.setMovementStrategy(new GoToOriginStrategy(originX, originY));
+        // --- FIN MODIFICATION ---
 
         // Change le sprite pour "yeux seulement"
         // Nous n'avons pas de sprites "yeux", j'utilise "hurt/1" en statique.
