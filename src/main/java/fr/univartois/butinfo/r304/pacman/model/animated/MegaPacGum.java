@@ -1,0 +1,32 @@
+package fr.univartois.butinfo.r304.pacman.model.animated;
+
+import fr.univartois.butinfo.r304.pacman.model.IAnimated;
+import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
+import fr.univartois.butinfo.r304.pacman.view.Sprite;
+
+public class MegaPacGum extends AbstractAnimated{
+
+    public MegaPacGum(PacmanGame game, double xPosition, double yPosition, Sprite sprite) {
+        super(game, xPosition, yPosition, sprite);
+    }
+
+    @Override
+    public void onCollisionWith(IAnimated other) {
+
+    }
+
+    @Override
+    public void onCollisionWithPacMan(PacMan pacMan) {
+
+    }
+
+    @Override
+    public void onCollisionWithGhost(Ghost ghost) {
+
+    }
+
+    @Override
+    public void onCollisionWithPacGum(PacGum pacGum) {
+
+    }
+}

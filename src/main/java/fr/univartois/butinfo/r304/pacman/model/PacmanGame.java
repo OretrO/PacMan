@@ -396,6 +396,7 @@ public final class PacmanGame {
      */
     public void removeAnimated(IAnimated object) {
         animatedObjects.remove(object);
+        movingObjects.remove(object);
         object.onDespawn();
         object.onDestruction();
     }
