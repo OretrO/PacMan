@@ -7,7 +7,7 @@ import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
  * Stratégie de déplacement aléatoire pour un fantôme.
  * Reproduit le comportement original.
  */
-public class RandomMovementStrategy implements GhostMovementStrategy {
+public class  RandomMovementStrategy implements GhostMovementStrategy {
 
     @Override
     public void chooseDirection(Ghost ghost) {

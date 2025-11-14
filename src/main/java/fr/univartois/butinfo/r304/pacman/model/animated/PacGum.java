@@ -31,4 +31,14 @@ public class PacGum extends AbstractAnimated {
         // grâce au double dispatch
     }
 
+    @Override
+    public void onCollisionWithGhost(Ghost ghost) {
+
+    }
+
+    @Override
+    public void onCollisionWithPacGum(PacGum pacGum) {
+
+    }
+
 }

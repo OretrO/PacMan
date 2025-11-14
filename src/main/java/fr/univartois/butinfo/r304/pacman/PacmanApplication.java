@@ -23,6 +23,7 @@ import fr.univartois.butinfo.r304.pacman.model.map.IMapGenerator;
 import fr.univartois.butinfo.r304.pacman.model.map.Map1;
 import fr.univartois.butinfo.r304.pacman.model.map.Map2;
 import fr.univartois.butinfo.r304.pacman.model.map.Map3;
+import fr.univartois.butinfo.r304.pacman.model.map.Map4;
 import fr.univartois.butinfo.r304.pacman.view.SpriteStore;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -69,7 +70,7 @@ public final class PacmanApplication extends Application {
 
         // Choix aléatoire de la map
         Random random = new Random();
-        int mapChoice = random.nextInt(3);
+        int mapChoice = random.nextInt(4);
         IMapGenerator mapGenerator;
 
         switch (mapChoice) {
@@ -81,6 +82,9 @@ public final class PacmanApplication extends Application {
                 break;
             case 2:
                 mapGenerator = new Map3();
+                break;
+            case 3:
+                mapGenerator = new Map4();
                 break;
             default:
                 mapGenerator = new Map1();
