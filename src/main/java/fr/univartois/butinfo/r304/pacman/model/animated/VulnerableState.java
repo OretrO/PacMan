@@ -9,7 +9,7 @@ public class VulnerableState implements PacManState {
     private final long invulnerabilityDurationMs;
 
     public VulnerableState() {
-        this.invulnerabilityDurationMs = 3000; // valeur par défaut
+        this.invulnerabilityDurationMs = 3000;
     }
 
     public VulnerableState(long invulnerabilityDurationMs) {
@@ -18,34 +18,32 @@ public class VulnerableState implements PacManState {
 
     @Override
     public void onEnter(PacManWithState pacman) {
-        // Restaurer l'apparence normale
         pacman.restoreAppearance();
         pacman.setSpeedMultiplier(1.0);
     }
 
     @Override
     public void onExit(PacManWithState pacman) {
-        // rien
+
     }
 
     @Override
     public void onCollisionWithGhost(PacManWithState pacman, Ghost ghost) {
-        // Perdre une vie via l'instance réelle
-        PacMan real = pacman.getDelegate();
-        real.loseLife();
-        // Passer en état invulnérable pour la durée souhaitée
+        pacman.loseLife();
         pacman.setState(new InvulnerableState(invulnerabilityDurationMs));
     }
 
     @Override
     public void onCollisionWithPacGum(PacManWithState pacman, PacGum pacGum) {
-        // Peut manger des pac-gommes normalement
-        pacman.getDelegate().onCollisionWithPacGum(pacGum);
+        if (!pacGum.isDestroyed()) {
+            pacGum.setDestroyed(true);
+            pacman.game.pacGumEaten(pacGum);
+        }
     }
 
     @Override
     public void onStep(PacManWithState pacman, long delta) {
-        // Aucun comportement temporel spécial
+
     }
 
     @Override
