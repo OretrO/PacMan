@@ -185,6 +185,7 @@ public final class PacmanGame {
     public void prepare() {
         gameMap = createMap();
         controller.prepare(gameMap);
+        placePacGums();
     }
 
     /**
@@ -203,7 +204,6 @@ public final class PacmanGame {
      * Démarre la partie de Pac-Man.
      */
     public void start() {
-        prepare();
         createAnimated();
         initStatistics();
         animation.start();
