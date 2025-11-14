@@ -10,9 +10,6 @@ public class InvulnerableState implements PacManState {
     private final long durationMs;
     private final double speedMultiplier;
 
-    public InvulnerableState() {
-        this(3000, 1.5);
-    }
 
     public InvulnerableState(long durationMs) {
         this(durationMs, 1.5);
@@ -39,12 +36,12 @@ public class InvulnerableState implements PacManState {
 
     @Override
     public void onCollisionWithGhost(PacManWithState pacman, Ghost ghost) {
-        // Aucun effet pendant l'invulnérabilité
+
     }
 
     @Override
     public void onCollisionWithPacGum(PacManWithState pacman, PacGum pacGum) {
-        // Ne peut pas manger de pac-gommes pendant l'invulnérabilité
+
     }
 
     @Override
