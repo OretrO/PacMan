@@ -19,6 +19,8 @@ package fr.univartois.butinfo.r304.pacman.model;
 import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
 import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.animated.PacGum;
+// Importez la nouvelle classe
+import fr.univartois.butinfo.r304.pacman.model.animated.MegaPacGum;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.DoubleProperty;
@@ -219,7 +221,7 @@ public interface IAnimated {
      * Modifie l'état de cet objet animé après un certain délai.
      *
      * @param timeDelta Le temps écoulé depuis la dernière mise à jour de cet objet (en
-     *        millisecondes).
+     * millisecondes).
      *
      * @return Si l'état de cet objet a évolué (par exemple, s'il s'est déplacé).
      */
@@ -287,5 +289,11 @@ public interface IAnimated {
      */
     void onCollisionWithPacGum(PacGum pacGum);
 
+    /**
+     * Gère la collision entre cet objet animé et une {@link MegaPacGum}.
+     *
+     * @param megaPacGum La {@link MegaPacGum} avec lequel cet objet est entré en collision.
+     */
+    void onCollisionWithMegaPacGum(MegaPacGum megaPacGum);
 
 }

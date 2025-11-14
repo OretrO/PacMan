@@ -2,6 +2,8 @@ package fr.univartois.butinfo.r304.pacman.model.animated;
 
 import fr.univartois.butinfo.r304.pacman.model.IAnimated;
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
+import fr.univartois.butinfo.r304.pacman.model.ghost.state.IGhostState;
+import fr.univartois.butinfo.r304.pacman.model.ghost.state.InvulnerableState;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import fr.univartois.butinfo.r304.pacman.view.SpriteStore;
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
@@ -26,8 +28,15 @@ public class Ghost extends AbstractAnimated{
     private final double originX;
     private final double originY;
     private boolean destroyed = false;
+
     // Stratégie de déplacement du fantôme
     private GhostMovementStrategy movementStrategy;
+
+    // Stratégie par défaut (stockée pour y revenir)
+    private final GhostMovementStrategy defaultMovementStrategy;
+
+    // État actuel du fantôme (Patron État)
+    private IGhostState currentState;
 
     /**
      * Direction actuelle (0=aucune, 1=haut, 2=bas, 3=gauche, 4=droite)
@@ -59,13 +68,17 @@ public class Ghost extends AbstractAnimated{
                  GhostMovementStrategy strategy) {
         super(game, x, y, createSpriteFor(game, couleur));
         this.couleur = couleur;
-        this.movementStrategy = strategy;
+        this.defaultMovementStrategy = strategy; // Stocke la stratégie d'origine
+        this.movementStrategy = strategy;        // Définit la stratégie actuelle
         this.targetX = x;
         this.targetY = y;
 
         // vitesse initiale nulle
         setHorizontalSpeed(0);
         setVerticalSpeed(0);
+
+        // Définir l'état initial (ne pas appeler onEnterState ici)
+        this.currentState = new InvulnerableState();
     }
 
     public void setMovementStrategy(GhostMovementStrategy strategy) {
@@ -87,8 +100,15 @@ public class Ghost extends AbstractAnimated{
         this.targetX = x;
         this.targetY = y;
 
+        // Comportement par défaut si aucune stratégie n'est fournie
+        this.defaultMovementStrategy = new RandomMovementStrategy();
+        this.movementStrategy = this.defaultMovementStrategy;
+
         setHorizontalSpeed(0);
         setVerticalSpeed(0);
+
+        // Définir l'état initial
+        this.currentState = new InvulnerableState();
     }
 
     private static Sprite createSpriteFor(PacmanGame game, CouleurFantome couleur) {
@@ -110,6 +130,29 @@ public class Ghost extends AbstractAnimated{
 
     public double getOriginY() {
         return originY;
+    }
+
+    /**
+     * @return La partie de jeu associée.
+     */
+    public PacmanGame getGame() {
+        return this.game;
+    }
+
+    /**
+     * @return La stratégie de mouvement par défaut (chasse, embuscade...).
+     */
+    public GhostMovementStrategy getDefaultMovementStrategy() {
+        return this.defaultMovementStrategy;
+    }
+
+    /**
+     * Modifie l'état actuel du fantôme et exécute la logique d'entrée.
+     * @param newState Le nouvel état.
+     */
+    public void setState(IGhostState newState) {
+        this.currentState = newState;
+        this.currentState.onEnterState(this);
     }
 
     public void resetToOrigin() {
@@ -135,10 +178,20 @@ public class Ghost extends AbstractAnimated{
     @Override
     public void onSpawn() {
         elapsedSinceChange = 0;
+        // Appliquer l'état initial lors du spawn
+        if (this.currentState != null) {
+            this.currentState.onEnterState(this);
+        }
     }
 
     @Override
     public boolean onStep(long delta) {
+        // L'état gère les timers (ex: vulnérabilité)
+        if (currentState != null) {
+            currentState.onStep(this, delta);
+        }
+
+        // --- Début du code de déplacement existant ---
         int spriteSize = game.getSpriteStore().getSpriteSize();
 
         elapsedSinceChange += delta;
@@ -148,6 +201,7 @@ public class Ghost extends AbstractAnimated{
             alignToGrid(spriteSize);
 
             // Demander une nouvelle direction à la stratégie à chaque case
+            // (La stratégie est maintenant gérée par l'état)
             if (movementStrategy != null) {
                 movementStrategy.chooseDirection(this);
             } else {
@@ -235,7 +289,7 @@ public class Ghost extends AbstractAnimated{
 
         // Vérifier les limites
         if (nextCellX < 0 || nextCellX >= game.getWidth() / spriteSize ||
-            nextCellY < 0 || nextCellY >= game.getHeight() / spriteSize) {
+                nextCellY < 0 || nextCellY >= game.getHeight() / spriteSize) {
             return false;
         }
 
@@ -316,7 +370,10 @@ public class Ghost extends AbstractAnimated{
 
     @Override
     public void onCollisionWithPacMan(PacMan pacMan) {
-
+        // La logique est déléguée à l'état actuel
+        if (currentState != null) {
+            currentState.onCollisionWithPacMan(this, pacMan);
+        }
     }
 
     @Override
@@ -328,6 +385,13 @@ public class Ghost extends AbstractAnimated{
     public void onCollisionWithPacGum(PacGum pacGum) {
 
     }
+
+    // NOUVELLE MÉTHODE REQUISE PAR L'INTERFACE
+    @Override
+    public void onCollisionWithMegaPacGum(MegaPacGum megaPacGum) {
+        // Le fantôme ne fait rien s'il touche une méga-gomme
+    }
+
 
     private void chooseRandomDirection() {
         boolean horizontal = PacmanGame.RANDOM.nextBoolean();
