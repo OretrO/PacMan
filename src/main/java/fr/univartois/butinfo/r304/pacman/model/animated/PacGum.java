@@ -33,17 +33,18 @@ public class PacGum extends AbstractAnimated {
 
     @Override
     public void onCollisionWithGhost(Ghost ghost) {
-
+        // Le fantôme ne mange pas la gomme
     }
 
     @Override
     public void onCollisionWithPacGum(PacGum pacGum) {
-
+        // Ne fait rien
     }
+
+    // NOUVELLE MÉTHODE REQUISE PAR L'INTERFACE
     @Override
     public void onCollisionWithMegaPacGum(MegaPacGum megaPacGum) {
-        // Pas d'interaction par défaut
+        // Une gomme ne fait rien si elle touche une méga-gomme
     }
-
 
 }
