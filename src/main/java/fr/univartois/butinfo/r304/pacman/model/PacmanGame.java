@@ -204,6 +204,11 @@ public final class PacmanGame {
      * Démarre la partie de Pac-Man.
      */
     public void start() {
+        // Réinitialiser complètement le jeu (supprimer toutes les pac-gums aussi)
+        clearAnimated(true);
+        // Replacer toutes les pac-gums
+        placePacGums();
+        // Créer les personnages (Pac-Man et fantômes)
         createAnimated();
         initStatistics();
         animation.start();
@@ -406,30 +411,50 @@ public final class PacmanGame {
      * Supprime tous les objets animé dans le jeu.
      */
     private void clearAnimated() {
-        // Sauvegarder les pac-gums avant de nettoyer
-        List<IAnimated> pacGums = new java.util.ArrayList<>();
-        for (IAnimated animated : animatedObjects) {
-            if (animated instanceof PacGum || animated instanceof MegaPacGum) {
-                pacGums.add(animated);
-            }
-        }
+        clearAnimated(false);
+    }
 
-        // Nettoyer complètement l'affichage
-        controller.reset();
+    /**
+     * Supprime tous les objets animé dans le jeu.
+     * @param clearAll Si true, supprime aussi les pac-gommes. Si false, les garde.
+     */
+    private void clearAnimated(boolean clearAll) {
+        if (clearAll) {
+            // Reset complet : tout supprimer
+            controller.reset();
 
-        // Supprimer seulement Pac-Man et les fantômes des listes
-        for (IAnimated animated : List.copyOf(animatedObjects)) {
-            if (animated instanceof PacMan || animated instanceof Ghost) {
+            for (IAnimated animated : List.copyOf(animatedObjects)) {
                 animatedObjects.remove(animated);
                 movingObjects.remove(animated);
                 animated.onDespawn();
                 animated.onDestruction();
             }
-        }
+        } else {
+            // Sauvegarder les pac-gums avant de nettoyer
+            List<IAnimated> pacGums = new java.util.ArrayList<>();
+            for (IAnimated animated : animatedObjects) {
+                if (animated instanceof PacGum || animated instanceof MegaPacGum) {
+                    pacGums.add(animated);
+                }
+            }
 
-        // Ré-ajouter les pac-gums à l'affichage
-        for (IAnimated pacGum : pacGums) {
-            controller.addAnimated(pacGum);
+            // Nettoyer complètement l'affichage
+            controller.reset();
+
+            // Supprimer seulement Pac-Man et les fantômes des listes
+            for (IAnimated animated : List.copyOf(animatedObjects)) {
+                if (animated instanceof PacMan || animated instanceof Ghost) {
+                    animatedObjects.remove(animated);
+                    movingObjects.remove(animated);
+                    animated.onDespawn();
+                    animated.onDestruction();
+                }
+            }
+
+            // Ré-ajouter les pac-gums à l'affichage
+            for (IAnimated pacGum : pacGums) {
+                controller.addAnimated(pacGum);
+            }
         }
     }
 
