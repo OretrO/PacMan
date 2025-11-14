@@ -4,7 +4,7 @@ import fr.univartois.butinfo.r304.pacman.model.IAnimated;
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 
-public class MegaPacGum extends AbstractAnimated{
+public class MegaPacGum extends AbstractAnimated {
 
     public MegaPacGum(PacmanGame game, double xPosition, double yPosition, Sprite sprite) {
         super(game, xPosition, yPosition, sprite);
@@ -12,21 +12,27 @@ public class MegaPacGum extends AbstractAnimated{
 
     @Override
     public void onCollisionWith(IAnimated other) {
-
+        other.onCollisionWithMegaPacGum(this);
     }
 
     @Override
     public void onCollisionWithPacMan(PacMan pacMan) {
-
+        game.onMegaPacGumEaten();
+        setDestroyed(true);
     }
 
     @Override
     public void onCollisionWithGhost(Ghost ghost) {
-
+        // Pas d'interaction
     }
 
     @Override
     public void onCollisionWithPacGum(PacGum pacGum) {
+        // Pas d'interaction
+    }
 
+    @Override
+    public void onCollisionWithMegaPacGum(MegaPacGum megaPacGum) {
+        // Pas d'interaction
     }
 }

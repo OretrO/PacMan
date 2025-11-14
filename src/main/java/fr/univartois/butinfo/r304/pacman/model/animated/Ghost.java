@@ -400,5 +400,10 @@ public class Ghost extends AbstractAnimated{
             default: return 0;
         }
     }
+    @Override
+    public void onCollisionWithMegaPacGum(MegaPacGum megaPacGum) {
+        // Pas d'interaction par défaut
+    }
+
 
 }
