@@ -24,6 +24,7 @@ import fr.univartois.butinfo.r304.pacman.model.animated.AmbusherMovementStrategy
 import fr.univartois.butinfo.r304.pacman.model.animated.ChaserMovementStrategy;
 import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
+import fr.univartois.butinfo.r304.pacman.model.animated.PacManWithState;
 import fr.univartois.butinfo.r304.pacman.model.animated.PatrolMovementStrategy;
 import fr.univartois.butinfo.r304.pacman.model.animated.RandomMovementStrategy;
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
@@ -218,7 +219,9 @@ public final class PacmanGame {
         Sprite pacmanSprite = spriteStore.getSprite(8, List.of(
             "pacman/open", "pacman/half-open", "pacman/closed"
         ));
-        player = new PacMan(this, 0, 0, pacmanSprite);
+        // On instancie PacManWithState (sous-classe de PacMan) pour gérer
+        // vulnérabilité / invulnérabilité via le State pattern sans toucher à PacMan.
+        player = new PacManWithState(this, 0, 0, pacmanSprite);
         animatedObjects.add(player);
         spawnAnimated(player);
 
