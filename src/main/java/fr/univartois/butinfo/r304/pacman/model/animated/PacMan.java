@@ -20,6 +20,16 @@ public class PacMan extends AbstractAnimated {
     private final IntegerProperty lives = new SimpleIntegerProperty(3);
 
     /**
+     * Temps d'invincibilité après avoir perdu une vie (en millisecondes).
+     */
+    private static final long INVINCIBILITY_DURATION = 2000; // 2 secondes
+
+    /**
+     * Temps restant d'invincibilité.
+     */
+    private long invincibilityTimer = 0;
+
+    /**
      * Direction actuelle (0=aucune, 1=haut, 2=bas, 3=gauche, 4=droite)
      */
     private int currentDirection = 0;
@@ -74,14 +84,46 @@ public class PacMan extends AbstractAnimated {
      * Fait perdre une vie à Pac-Man.
      */
     public void loseLife() {
+        // Ne pas perdre de vie si déjà invincible
+        if (invincibilityTimer > 0) {
+            return;
+        }
+
         lives.set(lives.get() - 1);
+
+        // Activer l'invincibilité temporaire
+        invincibilityTimer = INVINCIBILITY_DURATION;
+
         if (lives.get() <= 0) {
             game.playerIsDead();
         } else {
-            // Optionnel : respawn ou logique de mort temporaire
-            // Pour l'instant, on laisse le jeu gérer la fin
-            game.playerIsDead(); // Signale la mort au jeu
+            // Repositionner Pac-Man au centre ou à sa position de départ
+            // et arrêter son mouvement temporairement
+            resetPosition();
         }
+    }
+
+    /**
+     * Vérifie si Pac-Man est actuellement invincible.
+     * @return true si Pac-Man est invincible, false sinon
+     */
+    public boolean isInvincible() {
+        return invincibilityTimer > 0;
+    }
+
+    /**
+     * Réinitialise la position de Pac-Man (appelé après avoir perdu une vie).
+     */
+    private void resetPosition() {
+        // Arrêter le mouvement
+        currentDirection = 0;
+        desiredDirection = 0;
+        setHorizontalSpeed(0);
+        setVerticalSpeed(0);
+        isMovingToTarget = false;
+
+        // Le repositionnement sera géré par le spawn du jeu
+        // Pour l'instant, on s'assure juste qu'il ne bouge plus
     }
 
     /**
@@ -177,6 +219,16 @@ public class PacMan extends AbstractAnimated {
     @Override
     public boolean onStep(long delta) {
         int spriteSize = game.getSpriteStore().getSpriteSize();
+
+        // Met à jour le minuteur d'invincibilité si actif
+        if (invincibilityTimer > 0) {
+            invincibilityTimer -= delta;
+            // Si le temps d'invincibilité est écoulé, réactive les collisions normales
+            if (invincibilityTimer <= 0) {
+                invincibilityTimer = 0;
+                // TODO: Réactiver les collisions normales
+            }
+        }
 
         // Aligner Pac-Man sur la grille s'il n'est pas déjà aligné
         if (!isMovingToTarget) {

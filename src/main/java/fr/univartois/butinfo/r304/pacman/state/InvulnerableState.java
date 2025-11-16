@@ -14,8 +14,10 @@ public class InvulnerableState implements IGhostState {
 
     @Override
     public void onCollisionWithPacMan(Ghost ghost, PacMan pacman) {
-        // Comportement original : Pac-Man perd une vie
-        pacman.loseLife();
+        // Ne faire perdre une vie que si Pac-Man n'est pas invincible
+        if (!pacman.isInvincible()) {
+            pacman.loseLife();
+        }
     }
 
     @Override
