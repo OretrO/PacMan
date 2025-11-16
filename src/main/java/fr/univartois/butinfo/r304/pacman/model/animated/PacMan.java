@@ -77,6 +77,10 @@ public class PacMan extends AbstractAnimated {
         lives.set(lives.get() - 1);
         if (lives.get() <= 0) {
             game.playerIsDead();
+        } else {
+            // Optionnel : respawn ou logique de mort temporaire
+            // Pour l'instant, on laisse le jeu gérer la fin
+            game.playerIsDead(); // Signale la mort au jeu
         }
     }
 
@@ -133,14 +137,8 @@ public class PacMan extends AbstractAnimated {
 
     @Override
     public void onCollisionWithGhost(Ghost ghost) {
-        // Cette méthode est appelée quand un fantôme entre en collision avec Pac-Man
-        loseLife();
-        if (lives.get() <= 0) {
-            game.playerIsDead();
-        } else {
-            // Si le joueur a encore des vies, on redémarre le niveau
-            game.playerIsDead();
-        }
+        // Délègue la gestion de la collision au fantôme (et à son état)
+        ghost.onCollisionWithPacMan(this);
     }
 
     @Override
@@ -148,10 +146,23 @@ public class PacMan extends AbstractAnimated {
         // Cette méthode est appelée quand une pac-gomme entre en collision avec Pac-Man
         if (!pacGum.isDestroyed()) {
             pacGum.setDestroyed(true);
-            // Le système de score sera ajouté dans le prochain jalon
             game.pacGumEaten(pacGum);
         }
     }
+
+    /**
+     * Gère la collision avec une MegaPacGum.
+     * Cette méthode est appelée par `MegaPacGum.onCollisionWith(this)`.
+     */
+    @Override
+    public void onCollisionWithMegaPacGum(MegaPacGum megaPacGum) {
+        if (!megaPacGum.isDestroyed()) {
+            megaPacGum.setDestroyed(true);
+            game.makeGhostsVulnerable(); // Déclenche la vulnérabilité
+            game.pacGumEaten(megaPacGum); // Informe le jeu (score, compteur)
+        }
+    }
+
 
     @Override
     public void onDespawn() {
@@ -241,7 +252,7 @@ public class PacMan extends AbstractAnimated {
 
         // Vérifier les limites
         if (nextCellX < 0 || nextCellX >= game.getWidth() / spriteSize ||
-            nextCellY < 0 || nextCellY >= game.getHeight() / spriteSize) {
+                nextCellY < 0 || nextCellY >= game.getHeight() / spriteSize) {
             return false;
         }
 

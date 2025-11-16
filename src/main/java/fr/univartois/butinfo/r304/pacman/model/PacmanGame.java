@@ -1,17 +1,6 @@
 /**
  * Ce logiciel est distribué à des fins éducatives.
- *
- * Il est fourni "tel quel", sans garantie d'aucune sorte, explicite
- * ou implicite, notamment sans garantie de qualité marchande, d'adéquation
- * à un usage particulier et d'absence de contrefaçon.
- * En aucun cas, les auteurs ou titulaires du droit d'auteur ne seront
- * responsables de tout dommage, réclamation ou autre responsabilité, que ce
- * soit dans le cadre d'un contrat, d'un délit ou autre, en provenance de,
- * consécutif à ou en relation avec le logiciel ou son utilisation, ou avec
- * d'autres éléments du logiciel.
- *
- * (c) 2022-2025 Romain Wallon - Université d'Artois.
- * Tous droits réservés.
+ * (etc.)
  */
 
 package fr.univartois.butinfo.r304.pacman.model;
@@ -23,15 +12,20 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import fr.univartois.butinfo.r304.pacman.model.animated.AmbusherMovementStrategy;
 import fr.univartois.butinfo.r304.pacman.model.animated.ChaserMovementStrategy;
 import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
+import fr.univartois.butinfo.r304.pacman.model.animated.MegaPacGum;
+import fr.univartois.butinfo.r304.pacman.model.animated.PacGum;
 import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
 import fr.univartois.butinfo.r304.pacman.model.animated.PatrolMovementStrategy;
 import fr.univartois.butinfo.r304.pacman.model.animated.RandomMovementStrategy;
+import fr.univartois.butinfo.r304.pacman.state.IGhostState;
+import fr.univartois.butinfo.r304.pacman.state.VulnerableState;
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
 import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
 import fr.univartois.butinfo.r304.pacman.model.map.IMapGenerator;
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import javafx.animation.AnimationTimer;
+import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 
 /**
@@ -81,7 +75,6 @@ public final class PacmanGame {
     /**
      * Le personnage du joueur.
      */
-    // TODO Adaptez le type de cet attribut pour correspondre à votre implémentation.
     private IAnimated player;
 
     /**
@@ -92,7 +85,13 @@ public final class PacmanGame {
     /**
      * Le nombre de pac-gommes initialement dans le jeu.
      */
-    private int nbGums;
+    private int nbGums = 0;
+
+    /**
+     * Le score actuel du joueur.
+     */
+    private final IntegerProperty score = new SimpleIntegerProperty(0);
+
 
     /**
      * La liste des objets mobiles du jeu.
@@ -120,7 +119,7 @@ public final class PacmanGame {
      * @param gameWidth La largeur de la carte du jeu.
      * @param gameHeight La hauteur de la carte du jeu.
      * @param spriteStore L'instance de {@link ISpriteStore} permettant de créer les
-     *        {@link Sprite} du jeu.
+     * {@link Sprite} du jeu.
      * @param nbGhosts Le nombre de fantômes dans le jeu.
      */
     public PacmanGame(int gameWidth, int gameHeight, ISpriteStore spriteStore, int nbGhosts) {
@@ -128,6 +127,7 @@ public final class PacmanGame {
         this.height = gameHeight;
         this.spriteStore = spriteStore;
         this.nbGhosts = nbGhosts;
+        this.nbGums = 0;
     }
 
     /**
@@ -153,7 +153,7 @@ public final class PacmanGame {
      * jeu.
      *
      * @return L'instance de {@link ISpriteStore} permettant de créer les {@link Sprite}
-     *         du jeu.
+     * du jeu.
      */
     public ISpriteStore getSpriteStore() {
         return spriteStore;
@@ -202,8 +202,9 @@ public final class PacmanGame {
      */
     public void start() {
         prepare();
-        createAnimated();
-        initStatistics();
+        createAnimated(); // Crée Pac-Man et les Fantômes
+        addGumsToMap();   // Crée les Gommes et Méga-Gommes
+        initStatistics(); // Initialise les scores et vies
         animation.start();
     }
 
@@ -216,45 +217,86 @@ public final class PacmanGame {
 
         // Création du joueur sur la carte avec les bons noms d'images
         Sprite pacmanSprite = spriteStore.getSprite(8, List.of(
-            "pacman/open", "pacman/half-open", "pacman/closed"
+                "pacman/open", "pacman/half-open", "pacman/closed"
         ));
         player = new PacMan(this, 0, 0, pacmanSprite);
-        animatedObjects.add(player);
+        // 'spawnAnimated' s'en charge via 'addMoving'
         spawnAnimated(player);
 
         // On crée ensuite les fantômes sur la carte avec leurs stratégies
         if (nbGhosts >= 1) {
             // Fantôme Rouge (Blinky) - Poursuiveur direct
             Ghost redGhost = new Ghost(this, 0, 0, Ghost.CouleurFantome.ROUGE,
-                new ChaserMovementStrategy(this));
-            animatedObjects.add(redGhost);
+                    new ChaserMovementStrategy(this));
             spawnAnimated(redGhost);
         }
 
         if (nbGhosts >= 2) {
             // Fantôme Rose (Pinky) - Embuscade
             Ghost pinkGhost = new Ghost(this, 0, 0, Ghost.CouleurFantome.ROSE,
-                new AmbusherMovementStrategy(this));
-            animatedObjects.add(pinkGhost);
+                    new AmbusherMovementStrategy(this));
             spawnAnimated(pinkGhost);
         }
 
         if (nbGhosts >= 3) {
             // Fantôme Bleu (Inky) - Patrouille avec fuite
             Ghost blueGhost = new Ghost(this, 0, 0, Ghost.CouleurFantome.BLEU,
-                new PatrolMovementStrategy(this));
-            animatedObjects.add(blueGhost);
+                    new PatrolMovementStrategy(this));
             spawnAnimated(blueGhost);
         }
 
         if (nbGhosts >= 4) {
             // Fantôme Orange (Clyde) - Mouvement aléatoire
             Ghost orangeGhost = new Ghost(this, 0, 0, Ghost.CouleurFantome.ORANGE,
-                new RandomMovementStrategy());
-            animatedObjects.add(orangeGhost);
+                    new RandomMovementStrategy());
             spawnAnimated(orangeGhost);
         }
     }
+
+    /**
+     * Ajoute les pac-gommes et méga-gommes à la carte.
+     */
+    private void addGumsToMap() {
+        nbGums = 0; // Réinitialiser le compteur
+        Sprite pacGumSprite = spriteStore.getSprite("pacgum");
+        Sprite megaPacGumSprite = spriteStore.getSprite("megagum");
+
+        for (int r = 0; r < gameMap.getHeight(); r++) {
+            for (int c = 0; c < gameMap.getWidth(); c++) {
+                Cell cell = gameMap.getAt(r, c);
+
+                // Si la cellule est vide (pas un mur)
+                if (cell.getWall() == null) {
+                    double x = c * spriteStore.getSpriteSize();
+                    double y = r * spriteStore.getSpriteSize();
+
+                    // Mettre des méga-gommes dans les coins (exemple)
+                    boolean isCorner = (r < 2 && (c < 2 || c >= gameMap.getWidth() - 2)) ||
+                            (r >= gameMap.getHeight() - 2 && (c < 2 || c >= gameMap.getWidth() - 2));
+
+                    // Ne pas mettre de gomme là où le joueur ou les fantômes spawnent
+                    boolean isSpawn = false;
+                    if (player != null && (Math.abs(player.getX() - x) < spriteStore.getSpriteSize()) && (Math.abs(player.getY() - y) < spriteStore.getSpriteSize())) {
+                        isSpawn = true;
+                    }
+
+
+                    if (isCorner && !isSpawn) {
+                        MegaPacGum megaGum = new MegaPacGum(this, x, y, megaPacGumSprite);
+                        addAnimated(megaGum); // Utilise addAnimated (pas addMoving)
+                        nbGums++;
+
+                    } else if (!isSpawn) {
+                        // Placer une pac-gomme standard
+                        PacGum gum = new PacGum(this, x, y, pacGumSprite);
+                        addAnimated(gum); // Utilise addAnimated (pas addMoving)
+                        nbGums++;
+                    }
+                }
+            }
+        }
+    }
+
 
     /**
      * Initialise les statistiques de cette partie.
@@ -264,8 +306,11 @@ public final class PacmanGame {
         if (player instanceof PacMan) {
             PacMan pacman = (PacMan) player;
             controller.bindLife(pacman.livesProperty());
-            controller.bindScore(new SimpleIntegerProperty(0));
+            // Lier la propriété score de la partie
+            controller.bindScore(this.score);
         }
+        // Réinitialiser le score
+        this.score.set(0);
     }
 
     /**
@@ -277,8 +322,19 @@ public final class PacmanGame {
         List<Cell> spawnableCells = gameMap.getEmptyCells();
         if (!spawnableCells.isEmpty()) {
             Cell cell = spawnableCells.get(RANDOM.nextInt(spawnableCells.size()));
-            animated.setX(cell.getColumn() * spriteStore.getSpriteSize());
-            animated.setY(cell.getRow() * spriteStore.getSpriteSize());
+            double spawnX = cell.getColumn() * spriteStore.getSpriteSize();
+            double spawnY = cell.getRow() * spriteStore.getSpriteSize();
+
+            animated.setX(spawnX);
+            animated.setY(spawnY);
+
+            // --- MODIFICATION ICI ---
+            // On mémorise le point de spawn si c'est un fantôme
+            if (animated instanceof Ghost) {
+                ((Ghost) animated).setOrigin(spawnX, spawnY);
+            }
+            // --- FIN MODIFICATION ---
+
             addMoving(animated);
         }
     }
@@ -371,7 +427,9 @@ public final class PacmanGame {
      * @param object L'objet à ajouter.
      */
     public void addMoving(IAnimated object) {
-        movingObjects.add(object);
+        if (!movingObjects.contains(object)) {
+            movingObjects.add(object);
+        }
         addAnimated(object);
     }
 
@@ -381,7 +439,9 @@ public final class PacmanGame {
      * @param object L'objet à ajouter.
      */
     public void addAnimated(IAnimated object) {
-        animatedObjects.add(object);
+        if (!animatedObjects.contains(object)) {
+            animatedObjects.add(object);
+        }
         controller.addAnimated(object);
         object.onSpawn();
     }
@@ -423,12 +483,44 @@ public final class PacmanGame {
      */
     public void pacGumEaten(IAnimated gum) {
         nbGums--;
-        removeAnimated(gum);
+
+        // Ajout de points
+        if (gum instanceof MegaPacGum) {
+            addScore(50);
+        } else if (gum instanceof PacGum) {
+            addScore(10);
+        }
+
+        // La gomme est déjà marquée "destroyed" (ce qui gère l'affichage)
+        // On la retire des listes de logique
+        animatedObjects.remove(gum);
+        movingObjects.remove(gum); // Au cas où
 
         if (nbGums <= 0) {
             gameOver("YOU WIN!");
         }
     }
+
+    /**
+     * Ajoute des points au score du joueur.
+     * @param points Le nombre de points à ajouter.
+     */
+    public void addScore(int points) {
+        this.score.set(this.score.get() + points);
+    }
+
+    /**
+     * Rend tous les fantômes actuellement sur la carte vulnérables.
+     */
+    public void makeGhostsVulnerable() {
+        for (IAnimated animated : animatedObjects) {
+            if (animated instanceof Ghost) {
+                // Utilise le setter de l'état
+                ((Ghost) animated).setState((IGhostState) new VulnerableState());
+            }
+        }
+    }
+
 
     /**
      * Termine la partie lorsque le joueur est tué.
