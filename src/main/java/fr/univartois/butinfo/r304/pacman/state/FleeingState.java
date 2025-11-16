@@ -1,4 +1,4 @@
-package fr.univartois.butinfo.r304.pacman.model.ghost.state;
+package fr.univartois.butinfo.r304.pacman.state;
 
 import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
@@ -6,7 +6,7 @@ import fr.univartois.butinfo.r304.pacman.model.ghost.movement.GoToOriginStrategy
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 
-public class FleeingState implements fr.univartois.butinfo.r304.pacman.model.ghost.state.IGhostState {
+public class FleeingState implements IGhostState {
 
     @Override
     public void onCollisionWithPacMan(Ghost ghost, PacMan pacman) {
@@ -24,7 +24,7 @@ public class FleeingState implements fr.univartois.butinfo.r304.pacman.model.gho
 
         // Si assez proche, redevient invulnérable
         if (dist < ghost.getGame().getSpriteStore().getSpriteSize()) {
-            ghost.setState(new fr.univartois.butinfo.r304.pacman.model.ghost.state.InvulnerableState());
+            ghost.setState(new InvulnerableState());
         }
         // --- FIN MODIFICATION ---
     }

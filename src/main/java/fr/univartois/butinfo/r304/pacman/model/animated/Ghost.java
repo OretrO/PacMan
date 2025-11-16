@@ -2,8 +2,8 @@ package fr.univartois.butinfo.r304.pacman.model.animated;
 
 import fr.univartois.butinfo.r304.pacman.model.IAnimated;
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
-import fr.univartois.butinfo.r304.pacman.model.ghost.state.IGhostState;
-import fr.univartois.butinfo.r304.pacman.model.ghost.state.InvulnerableState;
+import fr.univartois.butinfo.r304.pacman.state.IGhostState;
+import fr.univartois.butinfo.r304.pacman.state.InvulnerableState;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import fr.univartois.butinfo.r304.pacman.view.SpriteStore;
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;

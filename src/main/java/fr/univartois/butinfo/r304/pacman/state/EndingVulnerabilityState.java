@@ -1,4 +1,4 @@
-package fr.univartois.butinfo.r304.pacman.model.ghost.state;
+package fr.univartois.butinfo.r304.pacman.state;
 
 import java.util.List;
 import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
