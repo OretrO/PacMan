@@ -1,4 +1,4 @@
-package fr.univartois.butinfo.r304.pacman.model.ghost.state;
+package fr.univartois.butinfo.r304.pacman.state;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -8,7 +8,7 @@ import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
-import fr.univartois.butinfo.r304.pacman.model.ghost.state.IGhostState;
+import fr.univartois.butinfo.r304.pacman.state.IGhostState;
 
 public class InvulnerableState implements IGhostState {
 

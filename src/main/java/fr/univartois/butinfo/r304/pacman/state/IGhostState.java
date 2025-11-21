@@ -1,4 +1,4 @@
-package fr.univartois.butinfo.r304.pacman.model.ghost.state;
+package fr.univartois.butinfo.r304.pacman.state;
 
 import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
