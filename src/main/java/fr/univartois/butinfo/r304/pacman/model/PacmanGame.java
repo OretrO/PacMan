@@ -496,7 +496,7 @@ public final class PacmanGame {
         animatedObjects.remove(gum);
         movingObjects.remove(gum); // Au cas où
 
-        if (nbGums <= 0) {
+        if (score.get() > 4000) {
             gameOver("YOU WIN!");
         }
     }
