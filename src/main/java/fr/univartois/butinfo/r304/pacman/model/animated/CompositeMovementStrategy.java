@@ -2,34 +2,32 @@ package fr.univartois.butinfo.r304.pacman.model.animated;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 /**
- * Une stratégie composite qui contient plusieurs stratégies.
- * Ici, pour l'exemple, on peut imaginer qu'elle applique les stratégies tour à tour
- * ou choisit la première qui donne une direction valide.
- * Pour un comportement plus pertinent dans PacMan, on peut faire une stratégie
- * "Alternante" ou "Pondérée".
+ * Implémentation du patron Composite pour les stratégies de mouvement.
+ * Cette stratégie contient une liste d'autres stratégies et en choisit une
+ * aléatoirement à chaque décision, créant un comportement complexe et imprévisible.
  */
 public class CompositeMovementStrategy implements GhostMovementStrategy {
 
     private final List<GhostMovementStrategy> strategies = new ArrayList<>();
+    private final Random random = new Random();
 
+    /**
+     * Ajoute une sous-stratégie à ce composite.
+     * @param strategy La stratégie à ajouter.
+     */
     public void addStrategy(GhostMovementStrategy strategy) {
         strategies.add(strategy);
     }
 
     @Override
     public void chooseDirection(Ghost ghost) {
-        // Exemple simple : On alterne les stratégies selon le temps ou une condition.
-        // Ici, supposons qu'on utilise la première stratégie disponible dans la liste.
-        // Pour un vrai Composite comportemental, on pourrait vérifier une condition
-        // pour savoir quelle sous-stratégie activer.
+        if (strategies.isEmpty()) return;
 
-        // Exemple : Si le fantôme est "en haut" de la carte, utiliser stratégie 1, sinon stratégie 2.
-        if (!strategies.isEmpty()) {
-            // Pour l'illustration : on prend la première.
-            // Dans un vrai cas "complexe", on pourrait mixer les vecteurs de déplacement.
-            strategies.get(0).chooseDirection(ghost);
-        }
+        // Choix aléatoire d'une stratégie parmi celles disponibles
+        int index = random.nextInt(strategies.size());
+        strategies.get(index).chooseDirection(ghost);
     }
 }
