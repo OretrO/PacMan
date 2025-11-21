@@ -1,39 +1,27 @@
 /**
  * Ce logiciel est distribué à des fins éducatives.
- *
- * Il est fourni "tel quel", sans garantie d'aucune sorte, explicite
- * ou implicite, notamment sans garantie de qualité marchande, d'adéquation
- * à un usage particulier et d'absence de contrefaçon.
- * En aucun cas, les auteurs ou titulaires du droit d'auteur ne seront
- * responsables de tout dommage, réclamation ou autre responsabilité, que ce
- * soit dans le cadre d'un contrat, d'un délit ou autre, en provenance de,
- * consécutif à ou en relation avec le logiciel ou son utilisation, ou avec
- * d'autres éléments du logiciel.
- *
- * (c) 2022-2025 Romain Wallon - Université d'Artois.
- * Tous droits réservés.
+ * (etc.)
  */
 
 package fr.univartois.butinfo.r304.pacman.model;
 
-import java.util.LinkedList;
 import java.util.List;
-import java.util.Queue;
 import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import fr.univartois.butinfo.r304.pacman.model.animated.AmbusherMovementStrategy;
+import fr.univartois.butinfo.r304.pacman.model.animated.ChaserMovementStrategy;
 import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.animated.MegaPacGum;
 import fr.univartois.butinfo.r304.pacman.model.animated.PacGum;
 import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
-// Assurez-vous d'avoir créé l'interface et les classes concrètes dans le package factories
-import fr.univartois.butinfo.r304.pacman.model.factories.GameLevelFactory;
-import fr.univartois.butinfo.r304.pacman.model.factories.Level1Factory;
-import fr.univartois.butinfo.r304.pacman.model.factories.Level2Factory;
-import fr.univartois.butinfo.r304.pacman.model.map.Cell;
-import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
+import fr.univartois.butinfo.r304.pacman.model.animated.PatrolMovementStrategy;
+import fr.univartois.butinfo.r304.pacman.model.animated.RandomMovementStrategy;
 import fr.univartois.butinfo.r304.pacman.state.IGhostState;
 import fr.univartois.butinfo.r304.pacman.state.VulnerableState;
+import fr.univartois.butinfo.r304.pacman.model.map.Cell;
+import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
+import fr.univartois.butinfo.r304.pacman.model.map.IMapGenerator;
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import javafx.animation.AnimationTimer;
@@ -42,16 +30,15 @@ import javafx.beans.property.SimpleIntegerProperty;
 
 /**
  * La classe {@link PacmanGame} gère une partie du jeu Pac-Man.
- * Elle utilise le patron de conception Fabrique Abstraite pour déléguer la création
- * des niveaux (cartes, ennemis, bonus).
  *
  * @author Romain Wallon
- * @version 0.2.0
+ *
+ * @version 0.1.0
  */
 public final class PacmanGame {
 
     /**
-     * Le générateur de nombres aléatoires utilisé dans le jeu.
+     * Le génarateur de nombres aléatoires utilisé dans le jeu.
      */
     public static final Random RANDOM = new Random();
 
@@ -81,12 +68,22 @@ public final class PacmanGame {
     private GameMap gameMap;
 
     /**
+     * Le générateur de carte à utiliser.
+     */
+    private IMapGenerator mapGenerator;
+
+    /**
      * Le personnage du joueur.
      */
     private IAnimated player;
 
     /**
-     * Le nombre de pac-gommes restantes dans le niveau actuel.
+     * Le nombre de fantômes initialement dans le jeu.
+     */
+    private int nbGhosts;
+
+    /**
+     * Le nombre de pac-gommes initialement dans le jeu.
      */
     private int nbGums = 0;
 
@@ -94,6 +91,7 @@ public final class PacmanGame {
      * Le score actuel du joueur.
      */
     private final IntegerProperty score = new SimpleIntegerProperty(0);
+
 
     /**
      * La liste des objets mobiles du jeu.
@@ -115,23 +113,6 @@ public final class PacmanGame {
      */
     private IPacmanController controller;
 
-    // --- GESTION DES NIVEAUX (Abstract Factory) ---
-
-    /**
-     * La file d'attente contenant les fabriques pour les niveaux successifs.
-     */
-    private Queue<GameLevelFactory> levels;
-
-    /**
-     * La fabrique du niveau actuellement joué.
-     */
-    private GameLevelFactory currentLevelFactory;
-
-    /**
-     * Le numéro du niveau actuel.
-     */
-    private int currentLevelNumber = 0;
-
     /**
      * Crée une nouvelle instance de PacmanGame.
      *
@@ -139,26 +120,14 @@ public final class PacmanGame {
      * @param gameHeight La hauteur de la carte du jeu.
      * @param spriteStore L'instance de {@link ISpriteStore} permettant de créer les
      * {@link Sprite} du jeu.
+     * @param nbGhosts Le nombre de fantômes dans le jeu.
      */
-    public PacmanGame(int gameWidth, int gameHeight, ISpriteStore spriteStore) {
+    public PacmanGame(int gameWidth, int gameHeight, ISpriteStore spriteStore, int nbGhosts) {
         this.width = gameWidth;
         this.height = gameHeight;
         this.spriteStore = spriteStore;
+        this.nbGhosts = nbGhosts;
         this.nbGums = 0;
-
-        // On initialise la liste des niveaux dès la création du jeu
-        initLevels();
-    }
-
-    /**
-     * Initialise la séquence des niveaux du jeu.
-     */
-    private void initLevels() {
-        levels = new LinkedList<>();
-        // Ajout des fabriques de niveaux dans l'ordre
-        levels.add(new Level1Factory()); // Niveau 1
-        levels.add(new Level2Factory()); // Niveau 2
-        // Vous pourrez ajouter Level3Factory ici plus tard
     }
 
     /**
@@ -168,6 +137,15 @@ public final class PacmanGame {
      */
     public void setController(IPacmanController controller) {
         this.controller = controller;
+    }
+
+    /**
+     * Modifie le générateur de carte à utiliser.
+     *
+     * @param mapGenerator Le générateur de carte.
+     */
+    public void setMapGenerator(IMapGenerator mapGenerator) {
+        this.mapGenerator = mapGenerator;
     }
 
     /**
@@ -200,60 +178,23 @@ public final class PacmanGame {
     }
 
     /**
-     * Prépare une partie de Pac-Man.
-     * Si c'est le début, charge le premier niveau.
-     * Si un niveau est déjà chargé (ex: redémarrage après mort), le recharge.
+     * Prépare une partie de Pac-Man avant qu'elle ne démarre.
      */
     public void prepare() {
-        if (currentLevelFactory == null) {
-            // Premier lancement : on charge le premier niveau de la file
-            nextLevel();
-        } else {
-            // Redémarrage du niveau courant
-            loadLevel(currentLevelFactory);
-        }
-    }
-
-    /**
-     * Charge un niveau donné en utilisant sa fabrique.
-     *
-     * @param factory La fabrique du niveau à charger.
-     */
-    private void loadLevel(GameLevelFactory factory) {
-        // 1. Création de la carte via la fabrique
-        gameMap = factory.createMap(width, height, spriteStore);
+        gameMap = createMap();
         controller.prepare(gameMap);
-
-        // 2. Création des entités (Pac-Man, Fantômes, Bonus)
-        createAnimated(factory);
-
-        // 3. Initialisation des statistiques
-        initStatistics();
     }
 
     /**
-     * Passe au niveau suivant.
-     * Si la file est vide, le jeu est terminé (Victoire).
+     * Crée la carte du jeu, en respectant les dimensions de la fenêtre.
+     *
+     * @return La carte du jeu ayant été créée.
      */
-    public void nextLevel() {
-        if (!levels.isEmpty()) {
-            currentLevelNumber++;
-            currentLevelFactory = levels.poll(); // Récupère et retire le prochain niveau
-
-            stopMoving(); // Arrête le mouvement du joueur précédent s'il y en a un
-
-            // Affichage d'un message de transition
-            if (currentLevelNumber > 1) {
-                controller.gameOver("NIVEAU " + currentLevelNumber);
-            }
-
-            // Chargement effectif du niveau
-            loadLevel(currentLevelFactory);
-
-        } else {
-            // Plus de niveaux disponibles
-            gameOver("VICTOIRE FINALE !");
+    private GameMap createMap() {
+        if (mapGenerator != null) {
+            return mapGenerator.generateMap(width, height, spriteStore);
         }
+        return null;
     }
 
     /**
@@ -261,59 +202,115 @@ public final class PacmanGame {
      */
     public void start() {
         prepare();
+        createAnimated(); // Crée Pac-Man et les Fantômes
+        addGumsToMap();   // Crée les Gommes et Méga-Gommes
+        initStatistics(); // Initialise les scores et vies
         animation.start();
     }
 
     /**
-     * Crée les différents objets animés (Joueur, Fantômes, Bonus) via la fabrique.
+     * Crée les différents objets animés présents au début de la partie.
      */
-    private void createAnimated(GameLevelFactory factory) {
-        // Nettoyage complet des anciens objets
+    private void createAnimated() {
+        // On commence par enlever tous les éléments mobiles encore présents.
         clearAnimated();
-        this.nbGums = 0;
 
-        // 1. Création du joueur (Pac-Man)
+        // Création du joueur sur la carte avec les bons noms d'images
         Sprite pacmanSprite = spriteStore.getSprite(8, List.of(
                 "pacman/open", "pacman/half-open", "pacman/closed"
         ));
         player = new PacMan(this, 0, 0, pacmanSprite);
+        // 'spawnAnimated' s'en charge via 'addMoving'
         spawnAnimated(player);
 
-        // 2. Création des Fantômes via la fabrique
-        List<Ghost> ghosts = factory.createGhosts(this);
-        for (Ghost ghost : ghosts) {
-            spawnAnimated(ghost);
+        // On crée ensuite les fantômes sur la carte avec leurs stratégies
+        if (nbGhosts >= 1) {
+            // Fantôme Rouge (Blinky) - Poursuiveur direct
+            Ghost redGhost = new Ghost(this, 0, 0, Ghost.CouleurFantome.ROUGE,
+                    new ChaserMovementStrategy(this));
+            spawnAnimated(redGhost);
         }
 
-        // 3. Création des Bonus (Gommes) via la fabrique
-        // La fabrique s'occupera d'appeler addBonus() ou addAnimated()
-        factory.createBonuses(this, gameMap);
+        if (nbGhosts >= 2) {
+            // Fantôme Rose (Pinky) - Embuscade
+            Ghost pinkGhost = new Ghost(this, 0, 0, Ghost.CouleurFantome.ROSE,
+                    new AmbusherMovementStrategy(this));
+            spawnAnimated(pinkGhost);
+        }
+
+        if (nbGhosts >= 3) {
+            // Fantôme Bleu (Inky) - Patrouille avec fuite
+            Ghost blueGhost = new Ghost(this, 0, 0, Ghost.CouleurFantome.BLEU,
+                    new PatrolMovementStrategy(this));
+            spawnAnimated(blueGhost);
+        }
+
+        if (nbGhosts >= 4) {
+            // Fantôme Orange (Clyde) - Mouvement aléatoire
+            Ghost orangeGhost = new Ghost(this, 0, 0, Ghost.CouleurFantome.ORANGE,
+                    new RandomMovementStrategy());
+            spawnAnimated(orangeGhost);
+        }
     }
 
     /**
-     * Ajoute un bonus (PacGum, Fruit...) au jeu et incrémente le compteur.
-     * Cette méthode est destinée à être appelée par les fabriques.
-     *
-     * @param bonus L'objet animé représentant le bonus.
+     * Ajoute les pac-gommes et méga-gommes à la carte.
      */
-    public void addBonus(IAnimated bonus) {
-        addAnimated(bonus);
-        nbGums++;
+    private void addGumsToMap() {
+        nbGums = 0; // Réinitialiser le compteur
+        Sprite pacGumSprite = spriteStore.getSprite("pacgum");
+        Sprite megaPacGumSprite = spriteStore.getSprite("megagum");
+
+        for (int r = 0; r < gameMap.getHeight(); r++) {
+            for (int c = 0; c < gameMap.getWidth(); c++) {
+                Cell cell = gameMap.getAt(r, c);
+
+                // Si la cellule est vide (pas un mur)
+                if (cell.getWall() == null) {
+                    double x = c * spriteStore.getSpriteSize();
+                    double y = r * spriteStore.getSpriteSize();
+
+                    // Mettre des méga-gommes dans les coins (exemple)
+                    boolean isCorner = (r < 2 && (c < 2 || c >= gameMap.getWidth() - 2)) ||
+                            (r >= gameMap.getHeight() - 2 && (c < 2 || c >= gameMap.getWidth() - 2));
+
+                    // Ne pas mettre de gomme là où le joueur ou les fantômes spawnent
+                    boolean isSpawn = false;
+                    if (player != null && (Math.abs(player.getX() - x) < spriteStore.getSpriteSize()) && (Math.abs(player.getY() - y) < spriteStore.getSpriteSize())) {
+                        isSpawn = true;
+                    }
+
+
+                    if (isCorner && !isSpawn) {
+                        MegaPacGum megaGum = new MegaPacGum(this, x, y, megaPacGumSprite);
+                        addAnimated(megaGum); // Utilise addAnimated (pas addMoving)
+                        nbGums++;
+
+                    } else if (!isSpawn) {
+                        // Placer une pac-gomme standard
+                        PacGum gum = new PacGum(this, x, y, pacGumSprite);
+                        addAnimated(gum); // Utilise addAnimated (pas addMoving)
+                        nbGums++;
+                    }
+                }
+            }
+        }
     }
+
 
     /**
      * Initialise les statistiques de cette partie.
      */
     private void initStatistics() {
+        // Lier les propriétés du joueur avec celles du contrôleur
         if (player instanceof PacMan) {
             PacMan pacman = (PacMan) player;
             controller.bindLife(pacman.livesProperty());
+            // Lier la propriété score de la partie
             controller.bindScore(this.score);
         }
-        // On réinitialise le score uniquement au tout début du jeu
-        if (currentLevelNumber == 1) {
-            this.score.set(0);
-        }
+        // Réinitialiser le score
+        this.score.set(0);
     }
 
     /**
@@ -331,10 +328,12 @@ public final class PacmanGame {
             animated.setX(spawnX);
             animated.setY(spawnY);
 
-            // Si c'est un fantôme, on sauvegarde son point de spawn pour le respawn
+            // --- MODIFICATION ICI ---
+            // On mémorise le point de spawn si c'est un fantôme
             if (animated instanceof Ghost) {
                 ((Ghost) animated).setOrigin(spawnX, spawnY);
             }
+            // --- FIN MODIFICATION ---
 
             addMoving(animated);
         }
@@ -391,13 +390,15 @@ public final class PacmanGame {
     }
 
     /**
-     * Récupère la cellule correspondant à la position d'un objet mobile.
+     * Récupére la cellule correspondant à la position d'un objet mobile.
+     * Il s'agit de la cellule sur laquelle l'objet en question occupe le plus de place.
      *
      * @param animated L'objet mobile dont la cellule doit être récupérée.
      *
      * @return La cellule occupée par l'objet mobile.
      */
     private Cell getCellOf(IAnimated animated) {
+        // On commence par récupérer la position du centre de l'objet.
         int midX = animated.getX() + (animated.getWidth() / 2);
         int midY = animated.getY() + (animated.getHeight() / 2);
         return getCellAt(midX, midY);
@@ -412,8 +413,11 @@ public final class PacmanGame {
      * @return La cellule à la position donnée.
      */
     public Cell getCellAt(int x, int y) {
+        // On traduit cette position en position dans la carte.
         int row = y / spriteStore.getSpriteSize();
         int column = x / spriteStore.getSpriteSize();
+
+        // On récupère enfin la cellule à cette position dans la carte.
         return gameMap.getAt(row, column);
     }
 
@@ -455,39 +459,45 @@ public final class PacmanGame {
     }
 
     /**
-     * Supprime tous les objets animés dans le jeu (utilisé lors du changement de niveau).
+     * Supprime tous les objets animé dans le jeu.
      */
     private void clearAnimated() {
+        // Supprimer les objets de l'affichage
         controller.reset();
+
+        // Appeler les callbacks de destruction
         for (IAnimated animated : animatedObjects) {
             animated.onDespawn();
             animated.onDestruction();
         }
+
+        // Vider les listes
         animatedObjects.clear();
         movingObjects.clear();
     }
 
     /**
      * Indique que le joueur a mangé une pac-gomme.
-     * Si c'était la dernière, on passe au niveau suivant.
      *
      * @param gum La pac-gomme qui a été mangée.
      */
     public void pacGumEaten(IAnimated gum) {
         nbGums--;
 
+        // Ajout de points
         if (gum instanceof MegaPacGum) {
             addScore(50);
         } else if (gum instanceof PacGum) {
             addScore(10);
         }
 
-        removeAnimated(gum);
+        // La gomme est déjà marquée "destroyed" (ce qui gère l'affichage)
+        // On la retire des listes de logique
+        animatedObjects.remove(gum);
+        movingObjects.remove(gum); // Au cas où
 
         if (nbGums <= 0) {
-            // Niveau terminé !
-            animation.stop();
-            nextLevel();
+            gameOver("YOU WIN!");
         }
     }
 
@@ -505,16 +515,18 @@ public final class PacmanGame {
     public void makeGhostsVulnerable() {
         for (IAnimated animated : animatedObjects) {
             if (animated instanceof Ghost) {
+                // Utilise le setter de l'état
                 ((Ghost) animated).setState((IGhostState) new VulnerableState());
             }
         }
     }
 
+
     /**
      * Termine la partie lorsque le joueur est tué.
      */
     public void playerIsDead() {
-        gameOver("VOUS AVEZ ÉTÉ TUÉ !");
+        gameOver("YOU HAVE BEEN KILLED!");
     }
 
     /**

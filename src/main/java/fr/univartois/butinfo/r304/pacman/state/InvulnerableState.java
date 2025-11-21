@@ -8,14 +8,16 @@ import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
-import fr.univartois.butinfo.r304.pacman.state.IGhostState;
+
 
 public class InvulnerableState implements IGhostState {
 
     @Override
     public void onCollisionWithPacMan(Ghost ghost, PacMan pacman) {
-        // Comportement original : Pac-Man perd une vie
-        pacman.loseLife();
+        // Ne faire perdre une vie que si Pac-Man n'est pas invincible
+        if (!pacman.isInvincible()) {
+            pacman.loseLife();
+        }
     }
 
     @Override
