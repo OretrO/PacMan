@@ -205,6 +205,13 @@ public class PacMan extends AbstractAnimated {
         }
     }
 
+    @Override
+    public void onCollisionWithBonus(Bonus bonus) {
+        // Déléguer la gestion au bonus lui-même
+        if (!bonus.isDestroyed()) {
+            bonus.onCollisionWithPacMan(this);
+        }
+    }
 
     @Override
     public void onDespawn() {

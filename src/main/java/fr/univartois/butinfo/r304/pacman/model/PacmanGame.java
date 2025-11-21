@@ -17,6 +17,14 @@ import fr.univartois.butinfo.r304.pacman.model.animated.PacGum;
 import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
 import fr.univartois.butinfo.r304.pacman.model.animated.PatrolMovementStrategy;
 import fr.univartois.butinfo.r304.pacman.model.animated.RandomMovementStrategy;
+import fr.univartois.butinfo.r304.pacman.model.animated.Bonus;
+import fr.univartois.butinfo.r304.pacman.model.animated.SpeedBonus;
+import fr.univartois.butinfo.r304.pacman.model.animated.InvincibilityBonus;
+import fr.univartois.butinfo.r304.pacman.model.animated.SlowGhostsBonus;
+import fr.univartois.butinfo.r304.pacman.model.animated.ScoreMultiplierBonus;
+import fr.univartois.butinfo.r304.pacman.model.animated.DoorBonus;
+import fr.univartois.butinfo.r304.pacman.model.animated.CompositeBonus;
+import fr.univartois.butinfo.r304.pacman.model.map.Wall;
 import fr.univartois.butinfo.r304.pacman.state.IGhostState;
 import fr.univartois.butinfo.r304.pacman.state.VulnerableState;
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
@@ -205,6 +213,12 @@ public final class PacmanGame {
         createAnimated(); // Crée Pac-Man et les Fantômes
         addGumsToMap();   // Crée les Gommes et Méga-Gommes
         initStatistics(); // Initialise les scores et vies
+
+        // Démarrer le système de spawn de bonus si activé
+        if (bonusSpawnEnabled) {
+            startBonusSpawning();
+        }
+
         animation.start();
     }
 
@@ -521,6 +535,267 @@ public final class PacmanGame {
         }
     }
 
+    /**
+     * Multiplicateur de score pour les bonus.
+     */
+    private int scoreMultiplier = 1;
+
+    /**
+     * Indique si le système de spawn automatique de bonus est activé.
+     */
+    private boolean bonusSpawnEnabled = true;
+
+    /**
+     * Délai entre les apparitions de bonus (en millisecondes).
+     * Par défaut : 20 secondes.
+     */
+    private long bonusSpawnInterval = 20000;
+
+    /**
+     * Durée de vie d'un bonus avant qu'il ne disparaisse (en millisecondes).
+     * Par défaut : 10 secondes.
+     */
+    private long bonusLifetime = 10000;
+
+    /**
+     * Définit le multiplicateur de score.
+     * @param multiplier Le nouveau multiplicateur de score.
+     */
+    public void setScoreMultiplier(int multiplier) {
+        this.scoreMultiplier = multiplier;
+    }
+
+    /**
+     * Récupère le multiplicateur de score actuel.
+     * @return Le multiplicateur de score.
+     */
+    public int getScoreMultiplier() {
+        return scoreMultiplier;
+    }
+
+    /**
+     * Active ou désactive le spawn automatique des bonus.
+     * @param enabled true pour activer, false pour désactiver.
+     */
+    public void setBonusSpawnEnabled(boolean enabled) {
+        this.bonusSpawnEnabled = enabled;
+    }
+
+    /**
+     * Définit l'intervalle entre les spawns de bonus.
+     * @param intervalMs L'intervalle en millisecondes.
+     */
+    public void setBonusSpawnInterval(long intervalMs) {
+        this.bonusSpawnInterval = intervalMs;
+    }
+
+    /**
+     * Définit la durée de vie d'un bonus.
+     * @param lifetimeMs La durée de vie en millisecondes.
+     */
+    public void setBonusLifetime(long lifetimeMs) {
+        this.bonusLifetime = lifetimeMs;
+    }
+
+    /**
+     * Démarre le système de spawn automatique de bonus.
+     */
+    private void startBonusSpawning() {
+        scheduleNextBonusSpawn();
+    }
+
+    /**
+     * Programme l'apparition du prochain bonus.
+     */
+    private void scheduleNextBonusSpawn() {
+        scheduleEffect(() -> {
+            spawnRandomBonus();
+            // Reprogrammer le prochain bonus
+            scheduleNextBonusSpawn();
+        }, bonusSpawnInterval);
+    }
+
+    /**
+     * Fait apparaître un bonus aléatoire sur la carte.
+     */
+    public void spawnRandomBonus() {
+        List<Cell> emptyCells = gameMap.getEmptyCells();
+        if (emptyCells.isEmpty()) {
+            return;
+        }
+
+        // Choisir une cellule aléatoire
+        Cell cell = emptyCells.get(RANDOM.nextInt(emptyCells.size()));
+        double x = cell.getColumn() * spriteStore.getSpriteSize();
+        double y = cell.getRow() * spriteStore.getSpriteSize();
+
+        // Choisir un bonus aléatoire
+        // 70% de chance d'avoir un bonus simple
+        // 20% de chance d'avoir un bonus rare
+        // 10% de chance d'avoir un super bonus composite
+        int chance = RANDOM.nextInt(100);
+        Bonus bonus;
+
+        if (chance < 70) {
+            // Bonus simple (70%)
+            bonus = createSimpleBonus(x, y);
+        } else if (chance < 90) {
+            // Bonus rare (20%)
+            bonus = createRareBonus(x, y);
+        } else {
+            // Super bonus composite (10%)
+            bonus = createCompositeBonus(x, y);
+        }
+
+        if (bonus != null) {
+            addAnimated(bonus);
+
+            // Programmer la disparition du bonus après bonusLifetime
+            scheduleEffect(() -> {
+                if (!bonus.isDestroyed()) {
+                    bonus.setDestroyed(true);
+                    removeAnimated(bonus);
+                }
+            }, bonusLifetime);
+        }
+    }
+
+    /**
+     * Crée un bonus simple aléatoire.
+     */
+    private Bonus createSimpleBonus(double x, double y) {
+        int type = RANDOM.nextInt(4);
+
+        switch (type) {
+            case 0:
+                // Bonus de vitesse (cerises)
+                return new SpeedBonus(this, x, y,
+                    spriteStore.getSprite("bonus/cherries"));
+            case 1:
+                // Bonus de ralentissement des fantômes (fraise)
+                return new SlowGhostsBonus(this, x, y,
+                    spriteStore.getSprite("bonus/strawberry"));
+            case 2:
+                // Bonus de multiplicateur de score (orange)
+                return new ScoreMultiplierBonus(this, x, y,
+                    spriteStore.getSprite("bonus/orange"));
+            case 3:
+                // Bonus d'invincibilité (cloche)
+                return new InvincibilityBonus(this, x, y,
+                    spriteStore.getSprite("bonus/bell"));
+            default:
+                return null;
+        }
+    }
+
+    /**
+     * Crée un bonus rare aléatoire.
+     */
+    private Bonus createRareBonus(double x, double y) {
+        int type = RANDOM.nextInt(3);
+
+        switch (type) {
+            case 0:
+                // Pomme (bonus de vitesse amélioré)
+                return new SpeedBonus(this, x, y,
+                    spriteStore.getSprite("bonus/apple"));
+            case 1:
+                // Melon (bonus de score amélioré)
+                return new ScoreMultiplierBonus(this, x, y,
+                    spriteStore.getSprite("bonus/melon"));
+            case 2:
+                // Clé (ouvre une porte temporairement)
+                // Trouver un mur aléatoire à ouvrir
+                int doorX = RANDOM.nextInt(gameMap.getWidth());
+                int doorY = RANDOM.nextInt(gameMap.getHeight());
+                return new DoorBonus(this, x, y,
+                    spriteStore.getSprite("bonus/key"),
+                    doorX, doorY, false);
+            default:
+                return null;
+        }
+    }
+
+    /**
+     * Crée un super bonus composite combinant plusieurs effets.
+     */
+    private Bonus createCompositeBonus(double x, double y) {
+        // Créer des bonus factices pour leurs effets (sans sprites visibles)
+        Sprite dummySprite = spriteStore.getSprite("bonus/cherries");
+
+        SpeedBonus speedEffect = new SpeedBonus(this, 0, 0, dummySprite);
+        InvincibilityBonus invincibilityEffect = new InvincibilityBonus(this, 0, 0, dummySprite);
+        SlowGhostsBonus slowEffect = new SlowGhostsBonus(this, 0, 0, dummySprite);
+
+        // Créer le composite avec le sprite Galaxian
+        return new CompositeBonus(this, x, y,
+            spriteStore.getSprite("bonus/galaxian"),
+            speedEffect, invincibilityEffect, slowEffect);
+    }
+
+    /**
+     * Récupère tous les fantômes de la partie.
+     * @return La liste des fantômes.
+     */
+    public List<Ghost> getGhosts() {
+        List<Ghost> ghosts = new java.util.ArrayList<>();
+        for (IAnimated animated : animatedObjects) {
+            if (animated instanceof Ghost) {
+                ghosts.add((Ghost) animated);
+            }
+        }
+        return ghosts;
+    }
+
+    /**
+     * Programme l'exécution d'un effet après un certain délai.
+     * @param effect L'effet à exécuter (Runnable).
+     * @param delayMs Le délai en millisecondes.
+     */
+    public void scheduleEffect(Runnable effect, long delayMs) {
+        // Utilise un timer JavaFX pour exécuter l'effet après le délai
+        new javafx.animation.Timeline(
+            new javafx.animation.KeyFrame(
+                javafx.util.Duration.millis(delayMs),
+                event -> effect.run()
+            )
+        ).play();
+    }
+
+    /**
+     * Ouvre une porte en retirant le mur de la cellule spécifiée.
+     * @param cellX Position X de la cellule (en coordonnées de grille).
+     * @param cellY Position Y de la cellule (en coordonnées de grille).
+     */
+    public void openDoor(int cellX, int cellY) {
+        if (gameMap != null) {
+            Cell cell = gameMap.getAt(cellY, cellX);
+            if (cell != null && cell.getWall() != null) {
+                // Retirer le mur de la cellule
+                cell.setWall(null);
+                // Mettre à jour l'affichage si nécessaire
+                controller.updateCell(cell);
+            }
+        }
+    }
+
+    /**
+     * Ferme une porte en ajoutant un mur à la cellule spécifiée.
+     * @param cellX Position X de la cellule (en coordonnées de grille).
+     * @param cellY Position Y de la cellule (en coordonnées de grille).
+     */
+    public void closeDoor(int cellX, int cellY) {
+        if (gameMap != null) {
+            Cell cell = gameMap.getAt(cellY, cellX);
+            if (cell != null && cell.getWall() == null) {
+                Sprite wallSprite = spriteStore.getSprite("wall");
+                Wall wall = new Wall(wallSprite);
+                cell.setWall(wall);
+
+                controller.updateCell(cell);
+            }
+        }
+    }
 
     /**
      * Termine la partie lorsque le joueur est tué.
@@ -552,3 +827,4 @@ public final class PacmanGame {
         return player;
     }
 }
+

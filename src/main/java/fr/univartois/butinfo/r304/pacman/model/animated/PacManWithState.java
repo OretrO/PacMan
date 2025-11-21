@@ -76,6 +76,14 @@ public class PacManWithState extends PacMan {
     }
 
     @Override
+    public void onCollisionWithBonus(Bonus bonus) {
+        // Déléguer la gestion au bonus lui-même
+        if (!bonus.isDestroyed()) {
+            bonus.onCollisionWithPacMan(this);
+        }
+    }
+
+    @Override
     public boolean onStep(long delta) {
         // D'abord laisser l'état faire son travail (minuterie)
         if (state != null) state.onStep(this, delta);
@@ -98,4 +106,3 @@ public class PacManWithState extends PacMan {
     }
 
 }
-
