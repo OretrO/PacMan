@@ -38,10 +38,32 @@ import javafx.scene.image.Image;
 public final class SpriteStore implements ISpriteStore {
 
     /**
+     * L'unique instance de SpriteStore (patron Singleton).
+     */
+    private  static final SpriteStore instance = new SpriteStore();
+
+    // on crée l'objet spristore
+    private SpriteStore() {}
+    // on retourne l'instance unique (singleton)
+    public static SpriteStore getInstance() {
+        if (instance == null) {
+            return new SpriteStore();
+        }
+        return instance;
+    }
+
+
+    /**
      * La Map permettant de conserver en cache les différentes instances de {@link Sprite}
      * déjà chargées.
      */
     private final Map<String, Sprite> spriteCache = new HashMap<>();
+
+    /**
+     * Constructeur privé pour empêcher l'instanciation directe (patron Singleton).
+     */
+
+
 
     /*
      * (non-Javadoc)

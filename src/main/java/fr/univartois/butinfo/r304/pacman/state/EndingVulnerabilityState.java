@@ -3,7 +3,7 @@ package fr.univartois.butinfo.r304.pacman.state;
 import java.util.List;
 import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
-import fr.univartois.butinfo.r304.pacman.model.ghost.movement.FleeStrategy;
+import fr.univartois.butinfo.r304.pacman.movement.FleeStrategy;
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 
