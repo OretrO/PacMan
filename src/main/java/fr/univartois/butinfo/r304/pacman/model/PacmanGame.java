@@ -10,12 +10,20 @@ import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.animated.MegaPacGum;
 import fr.univartois.butinfo.r304.pacman.model.animated.PacGum;
 import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
+import fr.univartois.butinfo.r304.pacman.model.animated.Bonus;
+import fr.univartois.butinfo.r304.pacman.model.animated.SpeedBonus;
+import fr.univartois.butinfo.r304.pacman.model.animated.InvincibilityBonus;
+import fr.univartois.butinfo.r304.pacman.model.animated.SlowGhostsBonus;
+import fr.univartois.butinfo.r304.pacman.model.animated.ScoreMultiplierBonus;
+import fr.univartois.butinfo.r304.pacman.model.animated.DoorBonus;
+import fr.univartois.butinfo.r304.pacman.model.animated.CompositeBonus;
 import fr.univartois.butinfo.r304.pacman.model.factories.GameLevelFactory;
 import fr.univartois.butinfo.r304.pacman.model.factories.Level1Factory;
 import fr.univartois.butinfo.r304.pacman.model.factories.Level2Factory;
 import fr.univartois.butinfo.r304.pacman.model.factories.Level3Factory;
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
 import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
+import fr.univartois.butinfo.r304.pacman.model.map.Wall;
 import fr.univartois.butinfo.r304.pacman.state.VulnerableState;
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
@@ -25,7 +33,7 @@ import javafx.beans.property.SimpleIntegerProperty;
 
 /**
  * La classe {@link PacmanGame} gère une partie du jeu Pac-Man.
- * Elle permet désormais de choisir son niveau de départ.
+ * Elle orchestre désormais le changement automatique de niveaux via le patron Fabrique Abstraite.
  */
 public final class PacmanGame {
 
@@ -36,6 +44,7 @@ public final class PacmanGame {
     private final int height;
     private final ISpriteStore spriteStore;
 
+    // Ces éléments changent à chaque niveau, donc ils ne sont plus 'final'
     private GameMap gameMap;
     private IAnimated player;
 
@@ -49,58 +58,34 @@ public final class PacmanGame {
     private IPacmanController controller;
 
     // --- GESTION DES NIVEAUX ---
+    // Une file d'attente qui contient les usines pour créer les niveaux successifs
     private final Queue<GameLevelFactory> levels = new LinkedList<>();
+    // L'usine du niveau actuel (pour pouvoir le recommencer en cas de mort)
     private GameLevelFactory currentLevelFactory;
+    // Compteur pour l'affichage
     private int currentLevelNumber = 0;
 
+    /**
+     * Constructeur de PacmanGame.
+     * Il initialise la liste des niveaux à jouer.
+     */
     public PacmanGame(int gameWidth, int gameHeight, ISpriteStore spriteStore) {
         this.width = gameWidth;
         this.height = gameHeight;
         this.spriteStore = spriteStore;
 
-        // Par défaut, on charge la séquence classique 1 -> 2 -> 3
+        // On prépare la séquence des niveaux
         initLevels();
     }
 
+    /**
+     * Initialise la file des niveaux. C'est ici que l'ordre du jeu est défini.
+     */
     private void initLevels() {
         levels.clear();
-        levels.add(new Level1Factory());
-        levels.add(new Level2Factory());
-        levels.add(new Level3Factory());
-    }
-
-    /**
-     * Configure le jeu pour démarrer directement à un niveau spécifique.
-     * @param level Le numéro du niveau (1, 2 ou 3).
-     */
-    public void startSpecificLevel(int level) {
-        // On arrête tout mouvement en cours
-        stopMoving();
-
-        // On réinitialise la liste des niveaux futurs
-        levels.clear();
-
-        if (level == 1) {
-            levels.add(new Level1Factory());
-            levels.add(new Level2Factory());
-            levels.add(new Level3Factory());
-            currentLevelNumber = 0;
-        } else if (level == 2) {
-            levels.add(new Level2Factory());
-            levels.add(new Level3Factory());
-            currentLevelNumber = 1;
-        } else if (level == 3) {
-            levels.add(new Level3Factory());
-            currentLevelNumber = 2;
-        } else {
-            // Par défaut
-            initLevels();
-            currentLevelNumber = 0;
-        }
-
-        // On force le rechargement immédiat du premier niveau de la nouvelle file
-        currentLevelFactory = null;
-        prepare();
+        levels.add(new Level1Factory()); // Niveau 1
+        levels.add(new Level2Factory()); // Niveau 2
+        levels.add(new Level3Factory()); // Niveau 3
     }
 
     public void setController(IPacmanController controller) {
@@ -114,61 +99,98 @@ public final class PacmanGame {
     public int getWidth() { return width; }
     public int getHeight() { return height; }
 
+    /**
+     * Prépare la partie.
+     * Si c'est le début, lance le premier niveau.
+     * Si on redémarre (après Game Over), recharge le niveau en cours.
+     */
     public void prepare() {
         if (currentLevelFactory == null) {
-            nextLevel();
+            nextLevel(); // Premier lancement
         } else {
-            loadLevel(currentLevelFactory);
+            loadLevel(currentLevelFactory); // Redémarrage
         }
     }
 
+    /**
+     * Charge un niveau spécifique en utilisant sa fabrique.
+     * C'est la méthode clé qui utilise le polymorphisme de la Fabrique Abstraite.
+     */
     private void loadLevel(GameLevelFactory factory) {
+        // 1. La fabrique crée la carte
         this.gameMap = factory.createMap(width, height, spriteStore);
+        // On met à jour la vue avec la nouvelle carte
         controller.prepare(this.gameMap);
+
+        // 2. La fabrique crée les entités (Pacman, Fantômes, Bonus)
         createAnimated(factory);
+
+        // 3. On relie le score à l'interface
         initStatistics();
     }
 
+    /**
+     * Passe au niveau suivant dans la file.
+     */
     public void nextLevel() {
         if (!levels.isEmpty()) {
             currentLevelNumber++;
+            // On sort la prochaine fabrique de la file
             currentLevelFactory = levels.poll();
+
+            // On arrête tout mouvement résiduel
             stopMoving();
 
             if (currentLevelNumber > 1) {
                 controller.gameOver("NIVEAU " + currentLevelNumber);
             }
+
+            // On charge le niveau
             loadLevel(currentLevelFactory);
         } else {
+            // Plus de niveaux ? Victoire !
             gameOver("VICTOIRE FINALE !");
         }
     }
 
     public void start() {
+        // Si la map n'est pas chargée, on prépare. Sinon, on relance juste l'animation.
         if (gameMap == null) {
             prepare();
         }
         animation.start();
     }
 
+    /**
+     * Crée tous les objets animés du niveau via la fabrique.
+     */
     private void createAnimated(GameLevelFactory factory) {
+        // On vide les listes d'objets du niveau précédent
         clearAnimated();
-        this.nbGums = 0;
+        this.nbGums = 0; // On remet le compteur de gommes à zéro
 
+        // Création de Pac-Man (toujours présent)
         Sprite pacmanSprite = spriteStore.getSprite(8, List.of(
                 "pacman/open", "pacman/half-open", "pacman/closed"
         ));
         player = new PacMan(this, 0, 0, pacmanSprite);
         spawnAnimated(player);
 
+        // Création des Fantômes (variable selon le niveau)
         List<Ghost> ghosts = factory.createGhosts(this);
         for (Ghost ghost : ghosts) {
             spawnAnimated(ghost);
         }
 
+        // Création des Bonus (variable selon le niveau)
+        // C'est cette méthode qui va appeler addBonus() et incrémenter nbGums
         factory.createBonuses(this, gameMap);
     }
 
+    /**
+     * Ajoute un bonus au jeu et incrémente le compteur de victoire.
+     * Appelé par les fabriques de niveau.
+     */
     public void addBonus(IAnimated bonus) {
         addAnimated(bonus);
         nbGums++;
@@ -177,14 +199,20 @@ public final class PacmanGame {
     private void initStatistics() {
         if (player instanceof PacMan) {
             PacMan pacman = (PacMan) player;
+            // Réinitialiser les vies
+            pacman.livesProperty().set(3);
             controller.bindLife(pacman.livesProperty());
             controller.bindScore(this.score);
         }
+        // On remet le score à 0 uniquement au tout début
         if (currentLevelNumber == 1) {
             this.score.set(0);
         }
     }
 
+    /**
+     * Fait apparaitre un objet sur une case vide aléatoire.
+     */
     private void spawnAnimated(IAnimated animated) {
         List<Cell> spawnableCells = gameMap.getEmptyCells();
         if (!spawnableCells.isEmpty()) {
@@ -195,6 +223,7 @@ public final class PacmanGame {
             animated.setX(spawnX);
             animated.setY(spawnY);
 
+            // Pour les fantômes, on sauvegarde ce point comme point de retour
             if (animated instanceof Ghost) {
                 ((Ghost) animated).setOrigin(spawnX, spawnY);
             }
@@ -243,12 +272,22 @@ public final class PacmanGame {
         movingObjects.clear();
     }
 
+    /**
+     * Appelé quand une gomme est mangée. Vérifie la fin du niveau.
+     */
     public void pacGumEaten(IAnimated gum) {
         nbGums--;
-        if (gum instanceof MegaPacGum) addScore(50);
-        else if (gum instanceof PacGum) addScore(10);
+
+        // Ajout de points avec multiplicateur
+        if (gum instanceof MegaPacGum) {
+            addScore(50);
+        } else if (gum instanceof PacGum) {
+            addScore(10);
+        }
+
         removeAnimated(gum);
 
+        // Si toutes les gommes sont mangées, on passe au niveau suivant
         if (nbGums <= 0) {
             animation.stop();
             nextLevel();

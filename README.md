@@ -321,47 +321,47 @@ PacmanController o-- "1" PacmanGame
 
 ### Jalon n°1 - TP n°3
 
-| Fonctionnalité                             | Terminée ? | Auteur(s)                                     |
-| ------------------------------------------ | ---------- | --------------------------------------------- |
-| Gestion des collisions spécifiques         |            |                                               |
-| Représentation des pac-gommes              |            |                                               |
-| Représentation de Pac-Man                  |            |                                               |
-| Intégration de Pac-Man dans la partie      |            |                                               |
-| Représentation des fantômes                |            |                                               |
-| Intégration des fantômes dans la partie    |            |                                               |
-| Création de la carte du jeu                |            |                                               |
-| Ajout des pac-gommes sur la carte          |            |                                               |
+| Fonctionnalité                             | Terminée ? | Auteur(s)       |
+| ------------------------------------------ |------------|-----------------|
+| Gestion des collisions spécifiques         | x          | Matheo Kmieciak |
+| Représentation des pac-gommes              | x          | Tristan bras    |
+| Représentation de Pac-Man                  | x          | Matheo Kmieciak |
+| Intégration de Pac-Man dans la partie      | x          | Matheo Kmieciak |
+| Représentation des fantômes                | x          | Tristan Bras    |
+| Intégration des fantômes dans la partie    | x          | Nathan Plouvin  |
+| Création de la carte du jeu                | x          | Nathan Plouvin  |
+| Ajout des pac-gommes sur la carte          | x          | tristan Bras    |
 
 ### Jalon n°2 - TP n°4
 
-| Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s)                                     |
-| ------------------------------------------ | ---------------------- | ---------- | --------------------------------------------- |
-| Variantes de génération de labyrinthe      |                        |            |                                               |
-| Complétion d'un labyrinthe existant        |                        |            |                                               |
-| Variantes de déplacement pour les fantômes |                        |            |                                               |
+| Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s)      |
+| ------------------------------------------ |------------------------|------------|----------------|
+| Variantes de génération de labyrinthe      | Stratégie              | x          | Nathan Plouvin |
+| Complétion d'un labyrinthe existant        | Stratégie              | x          | Nathan Plouvin |
+| Variantes de déplacement pour les fantômes | Stratégie              | x          |    Matheo Kmieciak             |
 
 ### Jalon n°3 - TP n°5
 
-| Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s)                                     |
-| ------------------------------------------ | ---------------------- | ---------- | --------------------------------------------- |
-| Pac-Man vulnérable                         |                        |            |                                               |
-| Pac-Man invulnérable                       |                        |            |                                               |
-| Fantômes vulnérables                       |                        |            |                                               |
-| Fantômes fuyants                           |                        |            |                                               |
-| Fantômes presque invulnérables             |                        |            |                                               |
-| Fantômes invulnérables                     |                        |            |                                               |
-| Réutilisation des fantômes existants       |                        |            |                                               |
-| Ajout des méga-gommes                      |                        |            |                                               |
+| Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s)       |
+| ------------------------------------------ |------------------------|------------|-----------------|
+| Pac-Man vulnérable                         | state                  | x          |    Tristan Bras               |
+| Pac-Man invulnérable                       | state                  | x          |     Tristan Bras              |
+| Fantômes vulnérables                       | state                  | x          |     Matheo Kmieciak             |
+| Fantômes fuyants                           | state                  | x          |     Matheo Kmieciak             |
+| Fantômes presque invulnérables             | state                  | x          |     Matheo Kmieciak             |
+| Fantômes invulnérables                     | state                  | x          |      Matheo Kmieciak            |
+| Réutilisation des fantômes existants       | state                  | x          | Matheo Kmieciak |
+| Ajout des méga-gommes                      | aucun                  | x          | Nathan Plouvin  |
 
 ### Jalon n°4 - TP n°6
 
-| Fonctionnalité                                       | Patron de Conception ? | Terminée ? | Auteur(s)                                     |
-| ---------------------------------------------------- | ---------------------- | ---------- | --------------------------------------------- |
-| Définition d'un seul `SpriteStore`                   |                        |            |                                               |
-| Définition d'une seule instance quand c'est possible |                        |            |                                               |
-| Ajout des bonus (préciser lesquels)                  |                        |            |                                               |
-| Ajout des bonus multiples                            |                        |            |                                               |
-| Gestion des différents niveaux                       |                        |            |                                               |
+| Fonctionnalité                                       | Patron de Conception ? | Terminée ? | Auteur(s)      |
+| ---------------------------------------------------- |------------------------|------------|----------------|
+| Définition d'un seul `SpriteStore`                   | singleton              | x          | Nathan Plouvin |
+| Définition d'une seule instance quand c'est possible | singleton              | x          | Nathan Plouvin |
+| Ajout des bonus (préciser lesquels)                  | composite              | x          | Tristan Bras   |
+| Ajout des bonus multiples                            | composite              | x          | Tristan Bras   |
+| Gestion des différents niveaux                       | abstract factory       | x          | Matheo Kmieciak |
 
 
 ### Jalon n°5 - TP n°7

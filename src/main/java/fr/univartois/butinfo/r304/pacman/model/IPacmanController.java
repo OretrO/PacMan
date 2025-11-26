@@ -17,6 +17,7 @@
 package fr.univartois.butinfo.r304.pacman.model;
 
 import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
+import fr.univartois.butinfo.r304.pacman.model.map.Cell;
 import javafx.beans.binding.IntegerExpression;
 
 /**
@@ -75,5 +76,15 @@ public interface IPacmanController {
      * Réinitialise l'affichage, afin de préparer une nouvelle partie.
      */
     void reset();
+
+    /**
+     * Met à jour l'affichage d'une cellule de la carte.
+     * Utilisé notamment pour ouvrir/fermer des portes.
+     *
+     * @param cell La cellule à mettre à jour.
+     */
+    default void updateCell(Cell cell) {
+        // Implémentation par défaut vide pour la rétrocompatibilité
+    }
 
 }

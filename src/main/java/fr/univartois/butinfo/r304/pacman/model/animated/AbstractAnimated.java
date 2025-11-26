@@ -507,4 +507,14 @@ public abstract class AbstractAnimated implements IAnimated {
         return false;
     }
 
+    /*
+     * (non-Javadoc)
+     *
+     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#onCollisionWithBonus(Bonus)
+     */
+    @Override
+    public void onCollisionWithBonus(Bonus bonus) {
+        // Par défaut, cette méthode ne fait rien.
+    }
+
 }
