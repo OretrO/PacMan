@@ -8,38 +8,43 @@ import java.util.List;
 
 /**
  * Interface "Fabrique Abstraite" pour la création des niveaux de Pac-Man.
- * <p>
- * Chaque niveau (Facile, Moyen, Difficile) implémentera cette interface pour fournir
- * sa propre version de la carte, des ennemis et des bonus. Cela permet au jeu
- * de changer d'ambiance et de difficulté sans modifier son code principal.
- * </p>
+ * Elle définit maintenant comment générer des bonus aléatoires en cours de jeu.
  */
 public interface GameLevelFactory {
 
     /**
-     * Crée la carte (le labyrinthe) spécifique à ce niveau.
+     * Crée la carte (le labyrinthe) pour ce niveau.
      *
-     * @param width La largeur de la zone de jeu en pixels.
-     * @param height La hauteur de la zone de jeu en pixels.
-     * @param spriteStore Le gestionnaire d'images pour les murs.
-     * @return La carte du jeu générée.
+     * @param width La largeur du jeu en pixels.
+     * @param height La hauteur du jeu en pixels.
+     * @param spriteStore Le gestionnaire de sprites.
+     * @return La carte générée.
      */
     GameMap createMap(int width, int height, ISpriteStore spriteStore);
 
     /**
      * Crée la liste des fantômes pour ce niveau.
-     * C'est ici qu'on définit leur nombre, leur couleur et surtout leur stratégie (IA).
      *
-     * @param game L'instance du jeu (pour que les fantômes puissent interagir avec).
-     * @return La liste des fantômes prêts à être ajoutés.
+     * @param game L'instance du jeu.
+     * @return La liste des fantômes configurés.
      */
     List<Ghost> createGhosts(PacmanGame game);
 
     /**
-     * Place les bonus (Pac-Gommes, Super-Gommes, Fruits) sur la carte.
+     * Place les bonus initiaux sur la carte (Gommes et Méga-Gommes).
+     * C'est ce qui définit les conditions de victoire (manger toutes les gommes).
      *
-     * @param game L'instance du jeu (pour ajouter les bonus à la liste des objets interactifs).
-     * @param map La carte du niveau (pour placer les bonus sur les chemins et pas dans les murs).
+     * @param game L'instance du jeu.
+     * @param map La carte du niveau.
      */
     void createBonuses(PacmanGame game, GameMap map);
+
+    /**
+     * Fait apparaître un bonus aléatoire sur la carte.
+     * Cette méthode est appelée périodiquement (toutes les 20s) par le jeu.
+     * Le type de bonus dépend de la difficulté du niveau.
+     *
+     * @param game L'instance du jeu.
+     */
+    void spawnRandomBonus(PacmanGame game);
 }

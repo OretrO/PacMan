@@ -1,8 +1,3 @@
-/**
- * Ce logiciel est distribué à des fins éducatives.
- * (c) 2022-2025 Romain Wallon - Université d'Artois.
- */
-
 package fr.univartois.butinfo.r304.pacman;
 
 import java.io.IOException;
@@ -15,9 +10,6 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
-/**
- * La classe PacmanApplication permet de lancer l'implémentation en JavaFX du jeu Pac-Man.
- */
 public final class PacmanApplication extends Application {
 
     private static final int GAME_WIDTH = 1080;
@@ -30,13 +22,11 @@ public final class PacmanApplication extends Application {
         PacmanController controller = fxmlLoader.getController();
         controller.setStage(stage);
 
-        // Initialisation du jeu sans paramètres de difficulté
+        // On ne passe plus de paramètres de carte, PacmanGame gère tout
         PacmanGame game = new PacmanGame(GAME_WIDTH, GAME_HEIGHT, SpriteStore.getInstance());
 
         controller.setGame(game);
         game.setController(controller);
-
-        // Prépare le jeu (charge le niveau 1 par défaut en fond, mais le jeu est en pause)
         game.prepare();
 
         Scene scene = new Scene(viewContent, GAME_WIDTH, GAME_HEIGHT);

@@ -8,16 +8,15 @@ import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 /**
- * Fabrique pour le Niveau 3 (Expert).
- * <ul>
- * <li>Carte : Map4 (Complexe, inspirée de l'original).</li>
- * <li>Fantômes : 3 fantômes avec IA avancée (Chasseur, Embusqueur, et Composite).</li>
- * <li>Bonus : Quelques gommes sont remplacées aléatoirement par des fruits (Cerises).</li>
- * </ul>
+ * Fabrique pour le Niveau 3 (Difficile).
+ * Apparition du Super Bonus Galaxian (Composite).
  */
 public class Level3Factory implements GameLevelFactory {
+
+    private static final Random RANDOM = new Random();
 
     @Override
     public GameMap createMap(int width, int height, ISpriteStore spriteStore) {
@@ -27,19 +26,14 @@ public class Level3Factory implements GameLevelFactory {
     @Override
     public List<Ghost> createGhosts(PacmanGame game) {
         List<Ghost> ghosts = new ArrayList<>();
-
-        // Le Rouge chasse toujours
         ghosts.add(new Ghost(game, 0, 0, Ghost.CouleurFantome.ROUGE, new ChaserMovementStrategy(game)));
 
-        // Le Rose est imprévisible : il utilise une stratégie Composite qui mélange chasse et hasard
         CompositeMovementStrategy mixedStrategy = new CompositeMovementStrategy();
         mixedStrategy.addStrategy(new ChaserMovementStrategy(game));
         mixedStrategy.addStrategy(new RandomMovementStrategy());
         ghosts.add(new Ghost(game, 0, 0, Ghost.CouleurFantome.ROSE, mixedStrategy));
 
-        // Le Bleu tente de vous couper la route (Ambusher)
         ghosts.add(new Ghost(game, 0, 0, Ghost.CouleurFantome.BLEU, new AmbusherMovementStrategy(game)));
-
         return ghosts;
     }
 
@@ -47,20 +41,39 @@ public class Level3Factory implements GameLevelFactory {
     public void createBonuses(PacmanGame game, GameMap map) {
         ISpriteStore spriteStore = game.getSpriteStore();
         Sprite gumSprite = spriteStore.getSprite("pacgum");
-        Sprite fruitSprite = spriteStore.getSprite("bonus/cherries");
         int size = spriteStore.getSpriteSize();
 
         for (int r = 0; r < map.getHeight(); r++) {
             for (int c = 0; c < map.getWidth(); c++) {
                 if (map.getAt(r, c).getWall() == null) {
-                    // 2% de chance qu'une gomme soit une cerise (juste visuel pour l'instant ou plus de points)
-                    if (Math.random() < 0.02) {
-                        game.addBonus(new PacGum(game, c * size, r * size, fruitSprite));
-                    } else {
-                        game.addBonus(new PacGum(game, c * size, r * size, gumSprite));
-                    }
+                    game.addBonus(new PacGum(game, c * size, r * size, gumSprite));
                 }
             }
+        }
+    }
+
+    @Override
+    public void spawnRandomBonus(PacmanGame game) {
+        ISpriteStore spriteStore = game.getSpriteStore();
+
+        // 20% de chance d'avoir le Galaxian, sinon un bonus rare aléatoire
+        if (RANDOM.nextDouble() < 0.20) {
+            Sprite galaxianSprite = spriteStore.getSprite("bonus/galaxian");
+
+            // CompositeBonus : Active 3 effets en même temps !
+            CompositeBonus superBonus = new CompositeBonus(game, 0, 0, galaxianSprite);
+
+            // 1. Vitesse (Cerise/Fraise logic)
+            superBonus.addBonus(new SpeedBonus(game, 0, 0, null));
+            // 2. Invincibilité (Cloche logic)
+            superBonus.addBonus(new InvincibilityBonus(game, 0, 0, null));
+            // 3. Ralentissement (Orange logic)
+            superBonus.addBonus(new SlowGhostsBonus(game, 0, 0, null));
+
+            game.spawnAnimated(superBonus);
+        } else {
+            // Sinon spawn un bonus de niveau 2 (Clé, Pomme ou Melon)
+            new Level2Factory().spawnRandomBonus(game);
         }
     }
 }
