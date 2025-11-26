@@ -205,6 +205,13 @@ public class PacMan extends AbstractAnimated {
         }
     }
 
+    @Override
+    public void onCollisionWithBonus(Bonus bonus) {
+        // Déléguer la gestion au bonus lui-même
+        if (!bonus.isDestroyed()) {
+            bonus.onCollisionWithPacMan(this);
+        }
+    }
 
     @Override
     public void onDespawn() {
@@ -250,9 +257,12 @@ public class PacMan extends AbstractAnimated {
             }
         }
 
-        // Déplacement vers la cible
+        // Déplacement vers la cible - utiliser les vitesses actuelles (qui peuvent être modifiées par les bonus)
         if (isMovingToTarget) {
-            double speed = PacmanGame.DEFAULT_SPEED * delta / 1000.0;
+            double currentSpeed = Math.max(Math.abs(getHorizontalSpeed()), Math.abs(getVerticalSpeed()));
+            if (currentSpeed == 0) currentSpeed = PacmanGame.DEFAULT_SPEED; // Sécurité
+
+            double speed = currentSpeed * delta / 1000.0;
             double dx = targetX - xPosition.get();
             double dy = targetY - yPosition.get();
             double distance = Math.sqrt(dx * dx + dy * dy);
@@ -322,29 +332,33 @@ public class PacMan extends AbstractAnimated {
         int currentCellX = (int) (xPosition.get() / spriteSize);
         int currentCellY = (int) (yPosition.get() / spriteSize);
 
+        // Obtenir la vitesse actuelle ou utiliser la vitesse par défaut
+        double currentSpeed = Math.max(Math.abs(getHorizontalSpeed()), Math.abs(getVerticalSpeed()));
+        if (currentSpeed == 0) currentSpeed = PacmanGame.DEFAULT_SPEED;
+
         switch (direction) {
             case 1: // Haut
                 targetX = currentCellX * spriteSize;
                 targetY = (currentCellY - 1) * spriteSize;
                 super.setHorizontalSpeed(0);
-                super.setVerticalSpeed(-PacmanGame.DEFAULT_SPEED);
+                super.setVerticalSpeed(-currentSpeed);
                 break;
             case 2: // Bas
                 targetX = currentCellX * spriteSize;
                 targetY = (currentCellY + 1) * spriteSize;
                 super.setHorizontalSpeed(0);
-                super.setVerticalSpeed(PacmanGame.DEFAULT_SPEED);
+                super.setVerticalSpeed(currentSpeed);
                 break;
             case 3: // Gauche
                 targetX = (currentCellX - 1) * spriteSize;
                 targetY = currentCellY * spriteSize;
-                super.setHorizontalSpeed(-PacmanGame.DEFAULT_SPEED);
+                super.setHorizontalSpeed(-currentSpeed);
                 super.setVerticalSpeed(0);
                 break;
             case 4: // Droite
                 targetX = (currentCellX + 1) * spriteSize;
                 targetY = currentCellY * spriteSize;
-                super.setHorizontalSpeed(PacmanGame.DEFAULT_SPEED);
+                super.setHorizontalSpeed(currentSpeed);
                 super.setVerticalSpeed(0);
                 break;
         }

@@ -20,6 +20,7 @@ import fr.univartois.butinfo.r304.pacman.model.animated.MegaPacGum;
 import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
 import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.animated.PacGum;
+import fr.univartois.butinfo.r304.pacman.model.animated.Bonus;
 // Importez la nouvelle classe
 import fr.univartois.butinfo.r304.pacman.model.animated.MegaPacGum;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
@@ -297,5 +298,12 @@ public interface IAnimated {
      * @param megaPacGum La {@link MegaPacGum} avec lequel cet objet est entré en collision.
      */
     void onCollisionWithMegaPacGum(MegaPacGum megaPacGum);
+
+    /**
+     * Gère la collision entre cet objet animé et un {@link Bonus}.
+     *
+     * @param bonus Le {@link Bonus} avec lequel cet objet est entré en collision.
+     */
+    void onCollisionWithBonus(Bonus bonus);
 
 }

@@ -181,6 +181,7 @@ public final class PacmanController implements IPacmanController {
      */
     @Override
     public void bindScore(IntegerExpression scoreProperty) {
+        score.textProperty().unbind();
         score.textProperty().bind(scoreProperty.asString());
     }
 
@@ -193,6 +194,7 @@ public final class PacmanController implements IPacmanController {
      */
     @Override
     public void bindLife(IntegerExpression lifeProperty) {
+        life.textProperty().unbind();
         life.textProperty().bind(lifeProperty.asString());
     }
 
@@ -244,6 +246,34 @@ public final class PacmanController implements IPacmanController {
     @Override
     public void reset() {
         animatedPane.getChildren().clear();
+    }
+
+    /*
+     * (non-Javadoc)
+     *
+     * @see fr.univartois.butinfo.r304.pacman.model.IPacmanController#updateCell(fr.univartois.butinfo.r304.pacman.model.map.Cell)
+     */
+    @Override
+    public void updateCell(Cell cell) {
+        // Trouve l'ImageView correspondant à la cellule dans le GridPane
+        int row = cell.getRow();
+        int col = cell.getColumn();
+
+        // Parcourir les enfants du GridPane pour trouver celui à cette position
+        backgroundPane.getChildren().stream()
+            .filter(node -> {
+                Integer nodeRow = GridPane.getRowIndex(node);
+                Integer nodeCol = GridPane.getColumnIndex(node);
+                return (nodeRow != null && nodeRow == row) && (nodeCol != null && nodeCol == col);
+            })
+            .findFirst()
+            .ifPresent(node -> {
+                if (node instanceof ImageView) {
+                    ImageView view = (ImageView) node;
+                    view.imageProperty().unbind();
+                    view.imageProperty().bind(cell.imageProperty());
+                }
+            });
     }
 
 }
