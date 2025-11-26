@@ -9,6 +9,8 @@ import fr.univartois.butinfo.r304.pacman.view.Sprite;
  */
 public class DoorBonus extends Bonus {
 
+    private static final long DOOR_DURATION = 10000; // 10 secondes
+
     private final int doorX;
     private final int doorY;
     private final boolean isPermanent;
@@ -34,17 +36,17 @@ public class DoorBonus extends Bonus {
 
     @Override
     protected void applyEffect(PacMan pacMan) {
-        // TODO: Implémenter openDoor et closeDoor dans PacmanGame
-        System.out.println("Door Bonus ! Devrait ouvrir une porte en (" + doorX + ", " + doorY + ")");
+        System.out.println("Door Bonus activé ! Ouverture d'une porte en (" + doorX + ", " + doorY + ")");
 
-        // Pour l'instant, ce bonus ne fait rien car les méthodes ne sont pas disponibles
-        // Décommenter quand openDoor/closeDoor seront implémentées :
-        /*
+        // Ouvrir la porte (les coordonnées sont déjà dans le bon ordre: column, row)
         game.openDoor(doorX, doorY);
 
+        // Refermer après un délai si ce n'est pas permanent
         if (!isPermanent) {
-            game.scheduleEffect(() -> game.closeDoor(doorX, doorY), DEFAULT_DURATION);
+            game.scheduleEffect(() -> {
+                game.closeDoor(doorX, doorY);
+                System.out.println("La porte se referme en (" + doorX + ", " + doorY + ")");
+            }, DOOR_DURATION);
         }
-        */
     }
 }

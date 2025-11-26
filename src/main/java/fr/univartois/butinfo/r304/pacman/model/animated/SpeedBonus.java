@@ -9,6 +9,7 @@ import fr.univartois.butinfo.r304.pacman.view.Sprite;
 public class SpeedBonus extends Bonus {
 
     private static final double SPEED_MULTIPLIER = 1.5; // 50% plus rapide
+    private static final long SPEED_BONUS_DURATION = 7000; // 7 secondes
 
     public SpeedBonus(PacmanGame game, double xPosition, double yPosition, Sprite sprite) {
         super(game, xPosition, yPosition, sprite);
@@ -31,8 +32,8 @@ public class SpeedBonus extends Bonus {
             double boostedVSpeed = pacMan.getVerticalSpeed();
             pacMan.setHorizontalSpeed(boostedHSpeed / SPEED_MULTIPLIER);
             pacMan.setVerticalSpeed(boostedVSpeed / SPEED_MULTIPLIER);
-        }, DEFAULT_DURATION);
+        }, SPEED_BONUS_DURATION);
 
-        System.out.println("Speed Bonus activé ! Vitesse x" + SPEED_MULTIPLIER);
+        System.out.println("Speed Bonus activé ! Vitesse x" + SPEED_MULTIPLIER + " pendant " + (SPEED_BONUS_DURATION/1000) + "s");
     }
 }

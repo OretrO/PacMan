@@ -10,6 +10,8 @@ import fr.univartois.butinfo.r304.pacman.view.Sprite;
  */
 public class InvincibilityBonus extends Bonus {
 
+    private static final long INVINCIBILITY_DURATION = 6000; // 6 secondes
+
     public InvincibilityBonus(PacmanGame game, double xPosition, double yPosition, Sprite sprite) {
         super(game, xPosition, yPosition, sprite);
     }
@@ -20,7 +22,7 @@ public class InvincibilityBonus extends Bonus {
         // Pour l'instant, ce bonus rend les fantômes vulnérables (effet similaire)
         game.makeGhostsVulnerable();
 
-        System.out.println("Invincibility Bonus activé ! Les fantômes sont vulnérables pendant " + DEFAULT_DURATION + "ms");
+        System.out.println("Invincibility Bonus activé ! Les fantômes sont vulnérables pendant " + (INVINCIBILITY_DURATION/1000) + "s");
 
         // Les fantômes redeviendront normaux automatiquement après leur durée de vulnérabilité
     }

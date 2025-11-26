@@ -209,7 +209,28 @@ public final class PacmanGame {
      * Démarre la partie de Pac-Man.
      */
     public void start() {
-        prepare();
+        // D'abord arrêter l'animation si elle tourne
+        animation.stop();
+
+        // Arrêter le spawn de bonus en cours
+        stopBonusSpawning();
+
+        // Nettoyer complètement l'affichage et les listes
+        clearAnimated();
+
+        // Réinitialiser les variables de jeu
+        player = null;
+        nbGums = 0;
+        scoreMultiplier = 1;
+        openedDoors.clear();
+
+        // Recréer une nouvelle carte propre
+        gameMap = createMap();
+
+        // Préparer l'affichage avec la nouvelle carte
+        controller.prepare(gameMap);
+
+        // Créer les nouveaux objets
         createAnimated(); // Crée Pac-Man et les Fantômes
         addGumsToMap();   // Crée les Gommes et Méga-Gommes
         initStatistics(); // Initialise les scores et vies
@@ -226,8 +247,6 @@ public final class PacmanGame {
      * Crée les différents objets animés présents au début de la partie.
      */
     private void createAnimated() {
-        // On commence par enlever tous les éléments mobiles encore présents.
-        clearAnimated();
 
         // Création du joueur sur la carte avec les bons noms d'images
         Sprite pacmanSprite = spriteStore.getSprite(8, List.of(
@@ -316,15 +335,18 @@ public final class PacmanGame {
      * Initialise les statistiques de cette partie.
      */
     private void initStatistics() {
+        // Réinitialiser le score AVANT de binder
+        this.score.set(0);
+
         // Lier les propriétés du joueur avec celles du contrôleur
         if (player instanceof PacMan) {
             PacMan pacman = (PacMan) player;
+            // Réinitialiser les vies
+            pacman.livesProperty().set(3);
             controller.bindLife(pacman.livesProperty());
             // Lier la propriété score de la partie
             controller.bindScore(this.score);
         }
-        // Réinitialiser le score
-        this.score.set(0);
     }
 
     /**
@@ -498,7 +520,7 @@ public final class PacmanGame {
     public void pacGumEaten(IAnimated gum) {
         nbGums--;
 
-        // Ajout de points
+        // Ajout de points avec multiplicateur
         if (gum instanceof MegaPacGum) {
             addScore(50);
         } else if (gum instanceof PacGum) {
@@ -516,11 +538,12 @@ public final class PacmanGame {
     }
 
     /**
-     * Ajoute des points au score du joueur.
+     * Ajoute des points au score du joueur en appliquant le multiplicateur actuel.
      * @param points Le nombre de points à ajouter.
      */
     public void addScore(int points) {
-        this.score.set(this.score.get() + points);
+        int finalPoints = points * scoreMultiplier;
+        this.score.set(this.score.get() + finalPoints);
     }
 
     /**
@@ -546,6 +569,11 @@ public final class PacmanGame {
     private boolean bonusSpawnEnabled = true;
 
     /**
+     * Timer pour le spawn de bonus (à arrêter lors du reset).
+     */
+    private javafx.animation.Timeline bonusSpawnTimer;
+
+    /**
      * Délai entre les apparitions de bonus (en millisecondes).
      * Par défaut : 20 secondes.
      */
@@ -553,9 +581,10 @@ public final class PacmanGame {
 
     /**
      * Durée de vie d'un bonus avant qu'il ne disparaisse (en millisecondes).
-     * Par défaut : 10 secondes.
+     * Temps pendant lequel le bonus reste visible sur la carte.
+     * Par défaut : 15 secondes.
      */
-    private long bonusLifetime = 10000;
+    private long bonusLifetime = 15000;
 
     /**
      * Définit le multiplicateur de score.
@@ -704,13 +733,14 @@ public final class PacmanGame {
                 return new ScoreMultiplierBonus(this, x, y,
                     spriteStore.getSprite("bonus/melon"));
             case 2:
-                // Clé (ouvre une porte temporairement)
-                // Trouver un mur aléatoire à ouvrir
-                int doorX = RANDOM.nextInt(gameMap.getWidth());
-                int doorY = RANDOM.nextInt(gameMap.getHeight());
-                return new DoorBonus(this, x, y,
-                    spriteStore.getSprite("bonus/key"),
-                    doorX, doorY, false);
+                Cell wallCell = findRandomWallCell();
+                if (wallCell != null) {
+                    return new DoorBonus(this, x, y,
+                        spriteStore.getSprite("bonus/key"),
+                        wallCell.getColumn(), wallCell.getRow(), false);
+                }
+                return new ScoreMultiplierBonus(this, x, y,
+                    spriteStore.getSprite("bonus/melon"));
             default:
                 return null;
         }
@@ -748,6 +778,34 @@ public final class PacmanGame {
     }
 
     /**
+     * Trouve une cellule avec un mur de manière aléatoire.
+     * @return Une cellule contenant un mur, ou null si aucune n'est trouvée.
+     */
+    private Cell findRandomWallCell() {
+        List<Cell> wallCells = new java.util.ArrayList<>();
+
+        // Parcourir toutes les cellules pour trouver celles avec des murs
+        for (int row = 0; row < gameMap.getHeight(); row++) {
+            for (int col = 0; col < gameMap.getWidth(); col++) {
+                Cell cell = gameMap.getAt(row, col);
+                if (cell != null && cell.getWall() != null) {
+                    // Vérifier que ce n'est pas un mur de bordure (pour éviter de casser le labyrinthe)
+                    if (row > 0 && row < gameMap.getHeight() - 1 &&
+                        col > 0 && col < gameMap.getWidth() - 1) {
+                        wallCells.add(cell);
+                    }
+                }
+            }
+        }
+
+        // Retourner un mur aléatoire parmi ceux trouvés
+        if (!wallCells.isEmpty()) {
+            return wallCells.get(RANDOM.nextInt(wallCells.size()));
+        }
+        return null;
+    }
+
+    /**
      * Programme l'exécution d'un effet après un certain délai.
      * @param effect L'effet à exécuter (Runnable).
      * @param delayMs Le délai en millisecondes.
@@ -763,36 +821,54 @@ public final class PacmanGame {
     }
 
     /**
-     * Ouvre une porte en retirant le mur de la cellule spécifiée.
-     * @param cellX Position X de la cellule (en coordonnées de grille).
-     * @param cellY Position Y de la cellule (en coordonnées de grille).
+     * Sauvegarde temporaire des murs ouverts (pour pouvoir les refermer).
      */
-    public void openDoor(int cellX, int cellY) {
+    private final java.util.Map<Cell, Wall> openedDoors = new java.util.HashMap<>();
+
+    /**
+     * Ouvre une porte en retirant le mur de la cellule spécifiée.
+     * @param column Position en colonne de la cellule (coordonnée X de grille).
+     * @param row Position en ligne de la cellule (coordonnée Y de grille).
+     */
+    public void openDoor(int column, int row) {
         if (gameMap != null) {
-            Cell cell = gameMap.getAt(cellY, cellX);
+            Cell cell = gameMap.getAt(row, column);
             if (cell != null && cell.getWall() != null) {
-                // Retirer le mur de la cellule
-                cell.setWall(null);
-                // Mettre à jour l'affichage si nécessaire
-                controller.updateCell(cell);
+                Wall wall = cell.getWall();
+
+                if (wall.getSprite() != null) {
+                    openedDoors.put(cell, wall);
+                    cell.setWall(null);
+                    controller.updateCell(cell);
+
+                    System.out.println("Porte ouverte à la position (col=" + column + ", row=" + row + ")");
+                } else {
+                    System.out.println("Impossible d'ouvrir la porte : le mur n'a pas de sprite à (col=" + column + ", row=" + row + ")");
+                }
+            } else {
+                System.out.println("Impossible d'ouvrir la porte : pas de mur à (col=" + column + ", row=" + row + ")");
             }
         }
     }
 
     /**
      * Ferme une porte en ajoutant un mur à la cellule spécifiée.
-     * @param cellX Position X de la cellule (en coordonnées de grille).
-     * @param cellY Position Y de la cellule (en coordonnées de grille).
+     * @param column Position en colonne de la cellule (coordonnée X de grille).
+     * @param row Position en ligne de la cellule (coordonnée Y de grille).
      */
-    public void closeDoor(int cellX, int cellY) {
+    public void closeDoor(int column, int row) {
         if (gameMap != null) {
-            Cell cell = gameMap.getAt(cellY, cellX);
-            if (cell != null && cell.getWall() == null) {
-                Sprite wallSprite = spriteStore.getSprite("wall");
-                Wall wall = new Wall(wallSprite);
-                cell.setWall(wall);
-
-                controller.updateCell(cell);
+            Cell cell = gameMap.getAt(row, column);
+            if (cell != null) {
+                // Récupérer le mur sauvegardé
+                Wall wall = openedDoors.get(cell);
+                if (wall != null && cell.getWall() == null) {
+                    // Restaurer le mur uniquement si la cellule est vide et qu'on a un mur sauvegardé
+                    openedDoors.remove(cell);
+                    cell.setWall(wall);
+                    controller.updateCell(cell);
+                    System.out.println("Porte fermée à la position (col=" + column + ", row=" + row + ")");
+                }
             }
         }
     }
@@ -805,12 +881,23 @@ public final class PacmanGame {
     }
 
     /**
+     * Arrête le système de spawn automatique de bonus.
+     */
+    private void stopBonusSpawning() {
+        if (bonusSpawnTimer != null) {
+            bonusSpawnTimer.stop();
+            bonusSpawnTimer = null;
+        }
+    }
+
+    /**
      * Termine la partie en cours.
      *
      * @param message Le message indiquant le résultat de la partie.
      */
     private void gameOver(String message) {
         animation.stop();
+        stopBonusSpawning();
         controller.gameOver(message);
     }
 

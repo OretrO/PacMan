@@ -12,8 +12,9 @@ public abstract class Bonus extends AbstractAnimated {
 
     /**
      * Durée par défaut d'un bonus (en millisecondes).
+     * Durée de l'EFFET du bonus (pas sa durée de vie sur la carte).
      */
-    protected static final long DEFAULT_DURATION = 10000; // 10 secondes
+    protected static final long DEFAULT_DURATION = 5000; // 5 secondes
 
     /**
      * Crée un nouveau bonus.
@@ -74,9 +75,18 @@ public abstract class Bonus extends AbstractAnimated {
     /**
      * Applique l'effet du bonus à Pac-Man.
      * Méthode abstraite à implémenter par les sous-classes (Template Method).
+     * Package-private pour permettre à CompositeBonus d'y accéder.
      *
      * @param pacMan Le Pac-Man qui récupère le bonus.
      */
     protected abstract void applyEffect(PacMan pacMan);
+
+    /**
+     * Applique l'effet du bonus (méthode publique pour CompositeBonus).
+     * @param pacMan Le Pac-Man qui récupère le bonus.
+     */
+    public final void applyEffectPublic(PacMan pacMan) {
+        applyEffect(pacMan);
+    }
 }
 

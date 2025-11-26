@@ -51,10 +51,10 @@ public class CompositeBonus extends Bonus {
     @Override
     protected void applyEffect(PacMan pacMan) {
         System.out.println("Super Bonus activé ! " + bonuses.size() + " effets appliqués.");
-        // Applique tous les effets des bonus composants
+        // Appliquer directement les effets sans vérifier si les bonus sont détruits
+        // car ce sont des bonus "virtuels" utilisés uniquement pour leurs effets
         for (Bonus bonus : bonuses) {
-            // Ne pas marquer les sous-bonus comme détruits, juste appliquer leurs effets
-            bonus.applyEffect(pacMan);
+            bonus.applyEffectPublic(pacMan);
         }
     }
 }

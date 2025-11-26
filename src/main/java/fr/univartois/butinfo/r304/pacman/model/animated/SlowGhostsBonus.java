@@ -9,6 +9,7 @@ import fr.univartois.butinfo.r304.pacman.view.Sprite;
 public class SlowGhostsBonus extends Bonus {
 
     private static final double GHOST_SPEED_MULTIPLIER = 0.5; // 50% plus lents
+    private static final long SLOW_GHOSTS_DURATION = 8000; // 8 secondes
 
     public SlowGhostsBonus(PacmanGame game, double xPosition, double yPosition, Sprite sprite) {
         super(game, xPosition, yPosition, sprite);
@@ -32,9 +33,9 @@ public class SlowGhostsBonus extends Bonus {
                 ghost.setHorizontalSpeed(currentHSpeed / GHOST_SPEED_MULTIPLIER);
                 ghost.setVerticalSpeed(currentVSpeed / GHOST_SPEED_MULTIPLIER);
             });
-        }, DEFAULT_DURATION);
+        }, SLOW_GHOSTS_DURATION);
 
-        System.out.println("Slow Ghosts Bonus activé ! Les fantômes sont ralentis.");
+        System.out.println("Slow Ghosts Bonus activé ! Les fantômes sont ralentis pendant " + (SLOW_GHOSTS_DURATION/1000) + "s");
     }
 }
 

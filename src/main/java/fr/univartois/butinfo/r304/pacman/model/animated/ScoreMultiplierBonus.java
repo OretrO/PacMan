@@ -9,6 +9,7 @@ import fr.univartois.butinfo.r304.pacman.view.Sprite;
 public class ScoreMultiplierBonus extends Bonus {
 
     private static final int SCORE_MULTIPLIER = 2; // Double les points
+    private static final long SCORE_MULTIPLIER_DURATION = 10000; // 10 secondes
 
     public ScoreMultiplierBonus(PacmanGame game, double xPosition, double yPosition, Sprite sprite) {
         super(game, xPosition, yPosition, sprite);
@@ -22,9 +23,9 @@ public class ScoreMultiplierBonus extends Bonus {
         // Programmer la fin de l'effet
         game.scheduleEffect(() -> {
             game.setScoreMultiplier(1);
-        }, DEFAULT_DURATION);
+        }, SCORE_MULTIPLIER_DURATION);
 
-        System.out.println("Score Multiplier Bonus activé ! Points x" + SCORE_MULTIPLIER);
+        System.out.println("Score Multiplier Bonus activé ! Points x" + SCORE_MULTIPLIER + " pendant " + (SCORE_MULTIPLIER_DURATION/1000) + "s");
     }
 }
 
