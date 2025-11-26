@@ -1,7 +1,9 @@
 package fr.univartois.butinfo.r304.pacman.model.factories;
 
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
-import fr.univartois.butinfo.r304.pacman.model.animated.*;
+import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
+import fr.univartois.butinfo.r304.pacman.model.animated.PacGum;
+import fr.univartois.butinfo.r304.pacman.model.animated.RandomMovementStrategy;
 import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
 import fr.univartois.butinfo.r304.pacman.model.map.Map1;
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
@@ -9,10 +11,6 @@ import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Fabrique pour le Niveau 1 (Facile).
- * Caractéristiques : Labyrinthe simple, peu de fantômes, comportement aléatoire.
- */
 public class Level1Factory implements GameLevelFactory {
 
     @Override

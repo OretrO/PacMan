@@ -3,20 +3,17 @@ package fr.univartois.butinfo.r304.pacman.model.factories;
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
 import fr.univartois.butinfo.r304.pacman.model.animated.*;
 import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
-import fr.univartois.butinfo.r304.pacman.model.map.Map4; // Carte complexe (labyrinthe classique)
+import fr.univartois.butinfo.r304.pacman.model.map.Map4;
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Fabrique pour le Niveau 3 (Difficile).
- * Carte complexe, stratégies mixtes et bonus spéciaux.
- */
 public class Level3Factory implements GameLevelFactory {
 
     @Override
     public GameMap createMap(int width, int height, ISpriteStore spriteStore) {
+        // Carte complexe type Pac-Man original (Map4)
         return new Map4().generateMap(width, height, spriteStore);
     }
 
@@ -43,7 +40,7 @@ public class Level3Factory implements GameLevelFactory {
     public void createBonuses(PacmanGame game, GameMap map) {
         ISpriteStore spriteStore = game.getSpriteStore();
         Sprite gumSprite = spriteStore.getSprite("pacgum");
-        Sprite fruitSprite = spriteStore.getSprite("bonus/cherries"); // Sprite cerise
+        Sprite fruitSprite = spriteStore.getSprite("bonus/cherries");
         int size = spriteStore.getSpriteSize();
 
         for (int r = 0; r < map.getHeight(); r++) {
@@ -51,7 +48,7 @@ public class Level3Factory implements GameLevelFactory {
                 if (map.getAt(r, c).getWall() == null) {
                     // Petite chance (2%) d'avoir une cerise bonus
                     if (Math.random() < 0.02) {
-                        // On utilise la classe PacGum mais avec le sprite Cerise
+                        // On utilise PacGum avec un sprite différent pour simplifier (ou créer une classe Fruit)
                         game.addBonus(new PacGum(game, c * size, r * size, fruitSprite));
                     } else {
                         game.addBonus(new PacGum(game, c * size, r * size, gumSprite));

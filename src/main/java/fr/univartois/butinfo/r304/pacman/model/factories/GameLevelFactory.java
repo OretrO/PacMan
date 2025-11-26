@@ -15,16 +15,24 @@ public interface GameLevelFactory {
 
     /**
      * Crée la carte (labyrinthe) pour ce niveau.
+     * @param width La largeur du jeu en pixels.
+     * @param height La hauteur du jeu en pixels.
+     * @param spriteStore Le gestionnaire de sprites.
+     * @return La carte générée.
      */
     GameMap createMap(int width, int height, ISpriteStore spriteStore);
 
     /**
      * Crée la liste des fantômes avec leurs stratégies spécifiques pour ce niveau.
+     * @param game L'instance du jeu.
+     * @return La liste des fantômes.
      */
     List<Ghost> createGhosts(PacmanGame game);
 
     /**
      * Place les bonus (PacGums, Fruits...) sur la carte.
+     * @param game L'instance du jeu.
+     * @param map La carte du niveau courant.
      */
     void createBonuses(PacmanGame game, GameMap map);
 }

@@ -16,7 +16,6 @@ import fr.univartois.butinfo.r304.pacman.model.factories.Level2Factory;
 import fr.univartois.butinfo.r304.pacman.model.factories.Level3Factory;
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
 import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
-import fr.univartois.butinfo.r304.pacman.state.IGhostState;
 import fr.univartois.butinfo.r304.pacman.state.VulnerableState;
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
@@ -66,13 +65,9 @@ public final class PacmanGame {
 
     private void initLevels() {
         // Ajoute les fabriques de niveaux dans la file
-        levels.add(new Level1Factory()); // Niveau 1 (Map3)
-        levels.add(new Level2Factory()); // Niveau 2 (Map2)
-        levels.add(new Level3Factory()); // Niveau 3 (Map4)
-
-        // NOTE: Si vous voulez un ordre aléatoire au lancement (pour respecter "map différente"),
-        // vous pourriez utiliser Collections.shuffle((List<?>) levels); ici si levels était une Liste.
-        // Mais la consigne demande une "difficulté progressive".
+        levels.add(new Level1Factory()); // Niveau 1
+        levels.add(new Level2Factory()); // Niveau 2
+        levels.add(new Level3Factory()); // Niveau 3
     }
 
     public void setController(IPacmanController controller) {
@@ -144,7 +139,7 @@ public final class PacmanGame {
         clearAnimated();
         this.nbGums = 0;
 
-        // Création de Pac-Man (toujours présent)
+        // Création de Pac-Man (toujours présent et identique, mais on pourrait le varier)
         Sprite pacmanSprite = spriteStore.getSprite(8, List.of(
                 "pacman/open", "pacman/half-open", "pacman/closed"
         ));
