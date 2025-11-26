@@ -9,21 +9,34 @@ import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Fabrique pour le Niveau 2 (Intermédiaire).
+ * <ul>
+ * <li>Carte : Map2 (Forme en croix).</li>
+ * <li>Fantômes : 3 fantômes. Le Rouge vous chasse activement, le Bleu patrouille.</li>
+ * <li>Bonus : Apparition de Mega-Gommes dans les coins pour contre-attaquer.</li>
+ * </ul>
+ */
 public class Level2Factory implements GameLevelFactory {
 
     @Override
     public GameMap createMap(int width, int height, ISpriteStore spriteStore) {
-        // Utilise la carte en croix (Map2)
         return new Map2().generateMap(width, height, spriteStore);
     }
 
     @Override
     public List<Ghost> createGhosts(PacmanGame game) {
         List<Ghost> ghosts = new ArrayList<>();
-        // 3 Fantômes avec stratégies mixtes
+
+        // Le fantôme ROUGE utilise ChaserStrategy : il fonce sur Pac-Man
         ghosts.add(new Ghost(game, 0, 0, Ghost.CouleurFantome.ROUGE, new ChaserMovementStrategy(game)));
+
+        // Le fantôme BLEU utilise PatrolStrategy : il garde une zone
         ghosts.add(new Ghost(game, 0, 0, Ghost.CouleurFantome.BLEU, new PatrolMovementStrategy(game)));
+
+        // Le fantôme ORANGE reste aléatoire pour ajouter du chaos
         ghosts.add(new Ghost(game, 0, 0, Ghost.CouleurFantome.ORANGE, new RandomMovementStrategy()));
+
         return ghosts;
     }
 
@@ -37,8 +50,10 @@ public class Level2Factory implements GameLevelFactory {
         for (int r = 0; r < map.getHeight(); r++) {
             for (int c = 0; c < map.getWidth(); c++) {
                 if (map.getAt(r, c).getWall() == null) {
-                    // Ajout de MegaGums dans les coins (environ)
+                    // Logique simple pour détecter les "coins" de la map
                     boolean isCorner = (r < 3 || r > map.getHeight() - 4) && (c < 3 || c > map.getWidth() - 4);
+
+                    // Si c'est un coin, on met une Mega-Gomme qui rend les fantômes vulnérables
                     if (isCorner) {
                         game.addBonus(new MegaPacGum(game, c * size, r * size, megaSprite));
                     } else {

@@ -11,18 +11,26 @@ import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Fabrique pour le Niveau 1 (Débutant).
+ * <ul>
+ * <li>Carte : Map1 (Labyrinthe simple).</li>
+ * <li>Fantômes : 2 fantômes (Orange et Rose) avec une stratégie totalement aléatoire.</li>
+ * <li>Bonus : Uniquement des Pac-Gommes classiques.</li>
+ * </ul>
+ */
 public class Level1Factory implements GameLevelFactory {
 
     @Override
     public GameMap createMap(int width, int height, ISpriteStore spriteStore) {
-        // Utilise la génération de carte simple (Map1)
+        // On instancie la carte simple (Map1) que vous avez déjà codée
         return new Map1().generateMap(width, height, spriteStore);
     }
 
     @Override
     public List<Ghost> createGhosts(PacmanGame game) {
         List<Ghost> ghosts = new ArrayList<>();
-        // Seulement 2 fantômes avec mouvement aléatoire (facile à esquiver)
+        // On ajoute 2 fantômes "stupides" qui se déplacent au hasard
         ghosts.add(new Ghost(game, 0, 0, Ghost.CouleurFantome.ORANGE, new RandomMovementStrategy()));
         ghosts.add(new Ghost(game, 0, 0, Ghost.CouleurFantome.ROSE, new RandomMovementStrategy()));
         return ghosts;
@@ -34,7 +42,7 @@ public class Level1Factory implements GameLevelFactory {
         Sprite pacGumSprite = spriteStore.getSprite("pacgum");
         int size = spriteStore.getSpriteSize();
 
-        // Remplit toutes les cases vides avec des PacGums simples
+        // On parcourt toute la grille pour mettre des gommes partout où il n'y a pas de mur
         for (int r = 0; r < map.getHeight(); r++) {
             for (int c = 0; c < map.getWidth(); c++) {
                 if (map.getAt(r, c).getWall() == null) {
