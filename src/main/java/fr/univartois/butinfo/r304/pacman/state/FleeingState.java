@@ -2,7 +2,7 @@ package fr.univartois.butinfo.r304.pacman.state;
 
 import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
-import fr.univartois.butinfo.r304.pacman.model.ghost.movement.GoToOriginStrategy;
+import fr.univartois.butinfo.r304.pacman.movement.GoToOriginStrategy;
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 
