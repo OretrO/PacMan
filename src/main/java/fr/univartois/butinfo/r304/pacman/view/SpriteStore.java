@@ -40,7 +40,18 @@ public final class SpriteStore implements ISpriteStore {
     /**
      * L'unique instance de SpriteStore (patron Singleton).
      */
-    private static SpriteStore instance;
+    private  static final SpriteStore instance = new SpriteStore();
+
+    // on crée l'objet spristore
+    private SpriteStore() {}
+    // on retourne l'instance unique (singleton)
+    public static SpriteStore getInstance() {
+        if (instance == null) {
+            return new SpriteStore();
+        }
+        return instance;
+    }
+
 
     /**
      * La Map permettant de conserver en cache les différentes instances de {@link Sprite}
@@ -51,21 +62,8 @@ public final class SpriteStore implements ISpriteStore {
     /**
      * Constructeur privé pour empêcher l'instanciation directe (patron Singleton).
      */
-    private SpriteStore() {
-        // Constructeur privé
-    }
 
-    /**
-     * Retourne l'unique instance de SpriteStore (patron Singleton).
-     *
-     * @return L'instance unique de SpriteStore.
-     */
-    public static SpriteStore getInstance() {
-        if (instance == null) {
-            instance = new SpriteStore();
-        }
-        return instance;
-    }
+
 
     /*
      * (non-Javadoc)
