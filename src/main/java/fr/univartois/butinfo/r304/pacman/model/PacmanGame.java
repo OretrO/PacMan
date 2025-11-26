@@ -1,6 +1,17 @@
 /**
  * Ce logiciel est distribué à des fins éducatives.
- * (etc.)
+ *
+ * Il est fourni "tel quel", sans garantie d'aucune sorte, explicite
+ * ou implicite, notamment sans garantie de qualité marchande, d'adéquation
+ * à un usage particulier et d'absence de contrefaçon.
+ * En aucun cas, les auteurs ou titulaires du droit d'auteur ne seront
+ * responsables de tout dommage, réclamation ou autre responsabilité, que ce
+ * soit dans le cadre d'un contrat, d'un délit ou autre, en provenance de,
+ * consécutif à ou en relation avec le logiciel ou son utilisation, ou avec
+ * d'autres éléments du logiciel.
+ *
+ * (c) 2022-2025 Romain Wallon - Université d'Artois.
+ * Tous droits réservés.
  */
 
 package fr.univartois.butinfo.r304.pacman.model;
@@ -270,28 +281,27 @@ public final class PacmanGame {
                     double x = c * spriteStore.getSpriteSize();
                     double y = r * spriteStore.getSpriteSize();
 
-                    // Mettre des méga-gommes dans les coins (exemple)
-                    boolean isCorner = (r < 2 && (c < 2 || c >= gameMap.getWidth() - 2)) ||
-                            (r >= gameMap.getHeight() - 2 && (c < 2 || c >= gameMap.getWidth() - 2));
+                    // --- MODIFICATION ICI ---
 
-                    // Ne pas mettre de gomme là où le joueur ou les fantômes spawnent
+                    // Éviter la zone de spawn (où le joueur a été placé)
                     boolean isSpawn = false;
                     if (player != null && (Math.abs(player.getX() - x) < spriteStore.getSpriteSize()) && (Math.abs(player.getY() - y) < spriteStore.getSpriteSize())) {
                         isSpawn = true;
                     }
 
-
-                    if (isCorner && !isSpawn) {
-                        MegaPacGum megaGum = new MegaPacGum(this, x, y, megaPacGumSprite);
-                        addAnimated(megaGum); // Utilise addAnimated (pas addMoving)
-                        nbGums++;
-
-                    } else if (!isSpawn) {
-                        // Placer une pac-gomme standard
-                        PacGum gum = new PacGum(this, x, y, pacGumSprite);
-                        addAnimated(gum); // Utilise addAnimated (pas addMoving)
-                        nbGums++;
+                    // Si ce n'est pas une zone de spawn, on place une gomme
+                    if (!isSpawn) {
+                        // Nouvelle logique : 10% de chance pour une MegaPacGum
+                        if (RANDOM.nextDouble() < 0.05) { // 10% chance
+                            MegaPacGum megaGum = new MegaPacGum(this, x, y, megaPacGumSprite);
+                            addAnimated(megaGum);
+                        } else { // 90% chance
+                            PacGum gum = new PacGum(this, x, y, pacGumSprite);
+                            addAnimated(gum);
+                        }
+                        nbGums++; // Incrémenter dans les deux cas
                     }
+                    // --- FIN MODIFICATION ---
                 }
             }
         }
@@ -328,12 +338,10 @@ public final class PacmanGame {
             animated.setX(spawnX);
             animated.setY(spawnY);
 
-            // --- MODIFICATION ICI ---
             // On mémorise le point de spawn si c'est un fantôme
             if (animated instanceof Ghost) {
                 ((Ghost) animated).setOrigin(spawnX, spawnY);
             }
-            // --- FIN MODIFICATION ---
 
             addMoving(animated);
         }
