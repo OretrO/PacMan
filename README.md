@@ -342,6 +342,7 @@ GameAnimation o-- "*" IAnimated
 ```plantuml
 @startuml
 skinparam classAttributeIconSize 0
+hide empty members
 
 package "fr.univartois.butinfo.r304.pacman.model" {
     
@@ -379,6 +380,8 @@ package "fr.univartois.butinfo.r304.pacman.model" {
         + {abstract} onDestruction() : void
         + {abstract} self() : IAnimated
     }
+    
+    class PacmanGame
 }
 
 package "fr.univartois.butinfo.r304.pacman.model.animated" {
@@ -394,7 +397,6 @@ package "fr.univartois.butinfo.r304.pacman.model.animated" {
         # sprite : ObjectProperty<Sprite>
         # image : ObjectProperty<Image>
         # AbstractAnimated(game : PacmanGame, xPosition : double, yPosition : double, sprite : Sprite)
-        ' ... méthodes implémentées ...
     }
 
     class PacMan extends AbstractAnimated {
@@ -443,10 +445,26 @@ package "fr.univartois.butinfo.r304.pacman.model.animated" {
         + MegaPacGum(game : PacmanGame, xPosition : double, yPosition : double, sprite : Sprite)
         + onCollisionWithPacMan(pacMan : PacMan) : void
     }
+    
+    abstract class Bonus extends AbstractAnimated
+}
+
+package "fr.univartois.butinfo.r304.pacman.view" {
+    class Sprite
+}
+
+package "fr.univartois.butinfo.r304.pacman.state" {
+    interface IGhostState
+}
+
+package "fr.univartois.butinfo.r304.pacman.model.animated" as strategies {
+    interface GhostMovementStrategy
 }
 
 AbstractAnimated o-- "1" PacmanGame
 AbstractAnimated o-- "1" Sprite
+Ghost o-- "1" IGhostState
+Ghost o-- "1" GhostMovementStrategy
 
 note right of IAnimated
     **Double Dispatch Pattern**
