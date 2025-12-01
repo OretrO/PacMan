@@ -1,7 +1,6 @@
 package fr.univartois.butinfo.r304.pacman.state;
 
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
@@ -22,7 +21,11 @@ public class InvulnerableState implements IGhostState {
 
     @Override
     public void onStep(Ghost ghost, long timeDelta) {
-        // Ne fait rien, l'état n'est pas temporisé
+        /*
+         * Méthode volontairement vide : l'état invulnérable n'est pas temporisé,
+         * le fantôme reste dans cet état jusqu'à ce qu'un événement externe
+         * provoque un changement d'état.
+         */
     }
 
     @Override
@@ -34,7 +37,7 @@ public class InvulnerableState implements IGhostState {
         ISpriteStore spriteStore = ghost.getGame().getSpriteStore();
         List<String> ids = IntStream.rangeClosed(1, 8)
                 .mapToObj(i -> "ghosts/" + ghost.getCouleur().getFolder() + "/" + i)
-                .collect(Collectors.toList());
+                .toList();
         Sprite sprite = spriteStore.getSprite(8, ids);
         ghost.setSprite(sprite);
     }

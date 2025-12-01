@@ -24,7 +24,9 @@ public class VulnerableState implements PacManState {
 
     @Override
     public void onExit(PacManWithState pacman) {
-
+        /*
+         * Aucune action nécessaire lors de la sortie de l'état vulnérable.
+         */
     }
 
     @Override
@@ -43,7 +45,12 @@ public class VulnerableState implements PacManState {
 
     @Override
     public void onStep(PacManWithState pacman, long delta) {
-
+        /*
+         * Méthode volontairement vide : l'état vulnérable ne nécessite pas
+         * de traitement spécifique à chaque frame. Pac-Man reste dans cet
+         * état jusqu'à ce qu'une collision avec un fantôme déclenche la
+         * transition vers l'état invulnérable.
+         */
     }
 
     @Override

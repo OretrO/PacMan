@@ -94,26 +94,24 @@ public final class PacmanGame {
     public void startSpecificLevel(int level) {
         stopMoving();
         levels.clear();
-
-        if (level == 1) {
-            levels.add(new Level1Factory());
-            levels.add(new Level2Factory());
-            levels.add(new Level3Factory());
-            currentLevelNumber = 0;
-        } else if (level == 2) {
-            levels.add(new Level2Factory());
-            levels.add(new Level3Factory());
-            currentLevelNumber = 1;
-        } else if (level == 3) {
-            levels.add(new Level3Factory());
-            currentLevelNumber = 2;
-        } else {
-            initLevels();
-            currentLevelNumber = 0;
+        switch (level) {
+            case 1:
+                levels.add(new Level1Factory());
+                currentLevelNumber = 0;
+                break;
+            case 2:
+                levels.add(new Level2Factory());
+                currentLevelNumber = 1;
+                break;
+            case 3:
+                levels.add(new Level3Factory());
+                currentLevelNumber = 2;
+                break;
+            default:
+                initLevels();
+                currentLevelNumber = 0;
         }
 
-        currentLevelFactory = null;
-        prepare();
     }
 
     public void setController(IPacmanController controller) {
