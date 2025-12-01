@@ -96,22 +96,23 @@ public final class PacmanGame {
         levels.clear();
         switch (level) {
             case 1:
-                levels.add(new Level1Factory());
-                currentLevelNumber = 0;
-                break;
-            case 2:
-                levels.add(new Level2Factory());
+                currentLevelFactory = new Level1Factory();
                 currentLevelNumber = 1;
                 break;
-            case 3:
-                levels.add(new Level3Factory());
+            case 2:
+                currentLevelFactory = new Level2Factory();
                 currentLevelNumber = 2;
                 break;
+            case 3:
+                currentLevelFactory = new Level3Factory();
+                currentLevelNumber = 3;
+                break;
             default:
-                initLevels();
-                currentLevelNumber = 0;
+                currentLevelFactory = new Level1Factory();
+                currentLevelNumber = 1;
         }
-
+        // On charge immédiatement le niveau choisi
+        loadLevel(currentLevelFactory);
     }
 
     public void setController(IPacmanController controller) {
