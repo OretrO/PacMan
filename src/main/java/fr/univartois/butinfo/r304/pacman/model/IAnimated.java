@@ -16,10 +16,7 @@
 
 package fr.univartois.butinfo.r304.pacman.model;
 
-import fr.univartois.butinfo.r304.pacman.model.animated.MegaPacGum;
-import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
-import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
-import fr.univartois.butinfo.r304.pacman.model.animated.PacGum;
+import fr.univartois.butinfo.r304.pacman.model.animated.*;
 import fr.univartois.butinfo.r304.pacman.model.animated.Bonus;
 // Importez la nouvelle classe
 import fr.univartois.butinfo.r304.pacman.model.animated.MegaPacGum;
@@ -306,4 +303,10 @@ public interface IAnimated {
      */
     void onCollisionWithBonus(Bonus bonus);
 
+    /*
+     * (non-Javadoc)
+     *
+     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#onCollisionWithBonus(Bonus)
+     */
+    void onCollisionWithBonus(Bonus bonus);
 }
