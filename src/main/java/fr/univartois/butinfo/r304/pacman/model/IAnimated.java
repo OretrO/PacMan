@@ -16,10 +16,7 @@
 
 package fr.univartois.butinfo.r304.pacman.model;
 
-import fr.univartois.butinfo.r304.pacman.model.animated.MegaPacGum;
-import fr.univartois.butinfo.r304.pacman.model.animated.PacMan;
-import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
-import fr.univartois.butinfo.r304.pacman.model.animated.PacGum;
+import fr.univartois.butinfo.r304.pacman.model.animated.*;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.DoubleProperty;
@@ -296,4 +293,10 @@ public interface IAnimated {
      */
     void onCollisionWithMegaPacGum(MegaPacGum megaPacGum);
 
+    /*
+     * (non-Javadoc)
+     *
+     * @see fr.univartois.butinfo.r304.pacman.model.IAnimated#onCollisionWithBonus(Bonus)
+     */
+    void onCollisionWithBonus(Bonus bonus);
 }
