@@ -22,7 +22,6 @@ public class PacManWithState extends PacMan {
         this.state = new VulnerableState();
         this.state.onEnter(this);
 
-        // essayer de charger un sprite invulnérable (silencieusement)
         try {
             this.invulnerableSprite = game.getSpriteStore().getSprite("pacman/invulnerable");
         } catch (Exception ignored) {
@@ -76,11 +75,17 @@ public class PacManWithState extends PacMan {
     }
 
     @Override
+    public void onCollisionWithBonus(Bonus bonus) {
+        // Déléguer la gestion au bonus lui-même
+        if (!bonus.isDestroyed()) {
+            bonus.onCollisionWithPacMan(this);
+        }
+    }
+
+    @Override
     public boolean onStep(long delta) {
-        // D'abord laisser l'état faire son travail (minuterie)
         if (state != null) state.onStep(this, delta);
 
-        // Ajuster les vitesses selon le multiplicateur (facteur relatif)
         if (lastAppliedMultiplier != speedMultiplier) {
             double factor = speedMultiplier / lastAppliedMultiplier;
             try {
@@ -92,10 +97,7 @@ public class PacManWithState extends PacMan {
             }
             lastAppliedMultiplier = speedMultiplier;
         }
-
-        // Puis exécuter le comportement de déplacement normal
         return super.onStep(delta);
     }
 
 }
-

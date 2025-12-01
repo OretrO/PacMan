@@ -193,7 +193,15 @@ public final class Cell {
 
     public void setWall(Wall wall) {
         this.wallProperty.set(wall);
-        this.spriteProperty.set(wall.getSprite());
-        this.imageProperty.bind(wall.getSprite().imageProperty());
+        if (wall != null) {
+            this.spriteProperty.set(wall.getSprite());
+            this.imageProperty.unbind();
+            this.imageProperty.bind(wall.getSprite().imageProperty());
+        } else {
+            // Si on retire le mur, on met un sprite vide
+            this.spriteProperty.set(null);
+            this.imageProperty.unbind();
+            this.imageProperty.set(null);
+        }
     }
 }

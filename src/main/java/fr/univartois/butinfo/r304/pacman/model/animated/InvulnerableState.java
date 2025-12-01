@@ -1,58 +1,58 @@
 package fr.univartois.butinfo.r304.pacman.model.animated;
 
 /**
- * Etat : Pac-Man invulnérable. Les collisions avec des fantômes n'ont aucun effet.
- * Pendant cet état, Pac-Man ne peut pas manger de pac-gommes. Après expiration
- * du timer, on revient à l'état vulnérable.
+ * État invulnérable de Pac-Man (pour le bonus d'invincibilité).
  */
 public class InvulnerableState implements PacManState {
 
-    private final long durationMs;
-    private final double speedMultiplier;
+    private final long invulnerabilityDurationMs;
 
     public InvulnerableState() {
-        this(3000, 1.5);
+        this.invulnerabilityDurationMs = 3000;
     }
 
-    public InvulnerableState(long durationMs) {
-        this(durationMs, 1.5);
-    }
-
-    public InvulnerableState(long durationMs, double speedMultiplier) {
-        this.durationMs = durationMs;
-        this.speedMultiplier = speedMultiplier;
+    public InvulnerableState(long invulnerabilityDurationMs) {
+        this.invulnerabilityDurationMs = invulnerabilityDurationMs;
     }
 
     @Override
     public void onEnter(PacManWithState pacman) {
-        pacman.setSpeedMultiplier(speedMultiplier);
-        pacman.setInvulnerabilityTimeLeft(durationMs);
+        // Changer l'apparence de Pac-Man
         pacman.applyInvulnerableAppearance();
+        pacman.setInvulnerabilityTimeLeft(invulnerabilityDurationMs);
     }
 
     @Override
     public void onExit(PacManWithState pacman) {
-        pacman.setSpeedMultiplier(1.0);
-        pacman.setInvulnerabilityTimeLeft(0);
+        // Restaurer l'apparence normale
         pacman.restoreAppearance();
     }
 
     @Override
     public void onCollisionWithGhost(PacManWithState pacman, Ghost ghost) {
-        // Aucun effet pendant l'invulnérabilité
+        // Pac-Man est invincible, il ne perd pas de vie
+        System.out.println("Pac-Man est invincible ! Le fantôme ne peut pas le toucher.");
     }
 
     @Override
     public void onCollisionWithPacGum(PacManWithState pacman, PacGum pacGum) {
-        // Ne peut pas manger de pac-gommes pendant l'invulnérabilité
+        // Pac-Man peut toujours manger les gommes
+        if (!pacGum.isDestroyed()) {
+            pacGum.setDestroyed(true);
+            pacman.game.pacGumEaten(pacGum);
+        }
     }
 
     @Override
     public void onStep(PacManWithState pacman, long delta) {
-        long left = pacman.getInvulnerabilityTimeLeft();
-        if (left > 0) {
-            pacman.setInvulnerabilityTimeLeft(Math.max(0, left - delta));
-            if (pacman.getInvulnerabilityTimeLeft() == 0) {
+        // Décrémenter le temps d'invulnérabilité
+        long timeLeft = pacman.getInvulnerabilityTimeLeft();
+        if (timeLeft > 0) {
+            timeLeft -= delta;
+            pacman.setInvulnerabilityTimeLeft(timeLeft);
+
+            if (timeLeft <= 0) {
+                // Fin de l'invulnérabilité, retour à l'état vulnérable
                 pacman.setState(new VulnerableState());
             }
         }
@@ -60,7 +60,6 @@ public class InvulnerableState implements PacManState {
 
     @Override
     public boolean canEatPacGum() {
-        return false;
+        return true;
     }
 }
-

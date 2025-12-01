@@ -1,4 +1,4 @@
-package fr.univartois.butinfo.r304.pacman.model.ghost.movement;
+package fr.univartois.butinfo.r304.pacman.movement;
 
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
 import fr.univartois.butinfo.r304.pacman.model.animated.Ghost;
