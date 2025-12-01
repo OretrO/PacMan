@@ -1,6 +1,5 @@
 /**
  * Ce logiciel est distribué à des fins éducatives.
- *
  * Il est fourni "tel quel", sans garantie d'aucune sorte, explicite
  * ou implicite, notamment sans garantie de qualité marchande, d'adéquation
  * à un usage particulier et d'absence de contrefaçon.
@@ -9,7 +8,6 @@
  * soit dans le cadre d'un contrat, d'un délit ou autre, en provenance de,
  * consécutif à ou en relation avec le logiciel ou son utilisation, ou avec
  * d'autres éléments du logiciel.
- *
  * (c) 2022-2025 Romain Wallon - Université d'Artois.
  * Tous droits réservés.
  */
@@ -30,7 +28,7 @@ import javafx.scene.image.Image;
  * créer des instances de {@link Sprite}, tout en réutilisant celles qui peuvent
  * l'être lorsqu'elles ont déjà été chargée (en particulier, les instances ne
  * correspondant pas à des animations).
- *
+     *
  * @author Romain Wallon
  *
  * @version 0.1.0
@@ -42,13 +40,11 @@ public final class SpriteStore implements ISpriteStore {
      */
     private  static final SpriteStore instance = new SpriteStore();
 
-    // on crée l'objet spristore
+    /**
+     * Constructeur par défaut.
+     */
     private SpriteStore() {}
-    // on retourne l'instance unique (singleton)
     public static SpriteStore getInstance() {
-        if (instance == null) {
-            return new SpriteStore();
-        }
         return instance;
     }
 
@@ -57,13 +53,7 @@ public final class SpriteStore implements ISpriteStore {
      * La Map permettant de conserver en cache les différentes instances de {@link Sprite}
      * déjà chargées.
      */
-    private final Map<String, Sprite> spriteCache = new HashMap<>();
-
-    /**
-     * Constructeur privé pour empêcher l'instanciation directe (patron Singleton).
-     */
-
-
+     private final Map<String, Sprite> spriteCache = new HashMap<>();
 
     /*
      * (non-Javadoc)
@@ -111,6 +101,7 @@ public final class SpriteStore implements ISpriteStore {
     private Image loadImage(String name) {
         try {
             URL urlImage = getClass().getResource("sprites/" + name + ".png");
+            assert urlImage != null;
             return new Image(urlImage.toExternalForm(), getSpriteSize(), getSpriteSize(), true, true);
 
         } catch (NullPointerException | IllegalArgumentException e) {

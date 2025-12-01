@@ -340,7 +340,11 @@ public abstract class AbstractAnimated implements IAnimated {
      */
     @Override
     public void onCreation() {
-        // Par défaut, cette méthode ne fait rien.
+        /*
+         * Méthode volontairement vide : certains objets animés n'ont pas besoin
+         * d'initialisation spécifique lors de la création. Les sous-classes
+         * peuvent redéfinir cette méthode si nécessaire.
+         */
     }
 
     /*
@@ -350,7 +354,11 @@ public abstract class AbstractAnimated implements IAnimated {
      */
     @Override
     public void onSpawn() {
-        // Par défaut, cette méthode ne fait rien.
+        /*
+         * Méthode volontairement vide : certains objets n'ont pas d'action
+         * à effectuer au moment de l'apparition sur la carte. Les sous-classes
+         * peuvent surcharger la méthode pour implémenter un comportement.
+         */
     }
 
     /*
@@ -447,7 +455,11 @@ public abstract class AbstractAnimated implements IAnimated {
      */
     @Override
     public void onDespawn() {
-        // Par défaut, cette méthode ne fait rien.
+        /*
+         * Méthode volontairement vide : pas de ressource à libérer par défaut
+         * lors du retrait de l'affichage. Les sous-classes doivent redéfinir
+         * si un nettoyage spécifique est nécessaire.
+         */
     }
 
     /*
