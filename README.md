@@ -342,7 +342,6 @@ GameAnimation o-- "*" IAnimated
 ```plantuml
 @startuml
 skinparam classAttributeIconSize 0
-hide empty members
 
 package "fr.univartois.butinfo.r304.pacman.model" {
     
@@ -371,13 +370,6 @@ package "fr.univartois.butinfo.r304.pacman.model" {
         + {abstract} onStep(timeDelta : long) : boolean
         + {abstract} isCollidingWith(other : IAnimated) : boolean
         + {abstract} onCollisionWith(other : IAnimated) : void
-        + {abstract} onCollisionWithPacMan(pacMan : PacMan) : void
-        + {abstract} onCollisionWithGhost(ghost : Ghost) : void
-        + {abstract} onCollisionWithPacGum(pacGum : PacGum) : void
-        + {abstract} onCollisionWithMegaPacGum(megaPacGum : MegaPacGum) : void
-        + {abstract} onCollisionWithBonus(bonus : Bonus) : void
-        + {abstract} onDespawn() : void
-        + {abstract} onDestruction() : void
         + {abstract} self() : IAnimated
     }
     
@@ -397,6 +389,11 @@ package "fr.univartois.butinfo.r304.pacman.model.animated" {
         # sprite : ObjectProperty<Sprite>
         # image : ObjectProperty<Image>
         # AbstractAnimated(game : PacmanGame, xPosition : double, yPosition : double, sprite : Sprite)
+        + onCollisionWithPacMan(pacMan : PacMan) : void
+        + onCollisionWithGhost(ghost : Ghost) : void
+        + onCollisionWithPacGum(pacGum : PacGum) : void
+        + onCollisionWithMegaPacGum(megaPacGum : MegaPacGum) : void
+        + onCollisionWithBonus(bonus : Bonus) : void
     }
 
     class PacMan extends AbstractAnimated {
@@ -457,9 +454,12 @@ package "fr.univartois.butinfo.r304.pacman.state" {
     interface IGhostState
 }
 
-package "fr.univartois.butinfo.r304.pacman.model.animated" as strategies {
-    interface GhostMovementStrategy
-}
+IAnimated <|.. AbstractAnimated
+AbstractAnimated <|-- PacMan
+AbstractAnimated <|-- Ghost
+AbstractAnimated <|-- PacGum
+AbstractAnimated <|-- MegaPacGum
+AbstractAnimated <|-- Bonus
 
 AbstractAnimated o-- "1" PacmanGame
 AbstractAnimated o-- "1" Sprite
