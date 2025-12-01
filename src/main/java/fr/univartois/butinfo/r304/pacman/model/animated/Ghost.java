@@ -9,19 +9,24 @@ import fr.univartois.butinfo.r304.pacman.view.SpriteStore;
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
 
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
  * Représentation d'un fantôme.
  */
-public class Ghost extends AbstractAnimated{
+public class Ghost extends AbstractAnimated {
 
     public enum CouleurFantome {
         ROUGE("red"), ROSE("pink"), BLEU("blue"), ORANGE("orange");
         private final String folder;
-        CouleurFantome(String folder) { this.folder = folder; }
-        public String getFolder() { return folder; }
+
+        CouleurFantome(String folder) {
+            this.folder = folder;
+        }
+
+        public String getFolder() {
+            return folder;
+        }
     }
 
     private final CouleurFantome couleur;
@@ -31,8 +36,6 @@ public class Ghost extends AbstractAnimated{
     private double originX;
     private double originY;
     // --- FIN MODIFICATIONS ---
-
-    private boolean destroyed = false;
 
     // Stratégie de déplacement du fantôme
     private GhostMovementStrategy movementStrategy;
@@ -92,15 +95,8 @@ public class Ghost extends AbstractAnimated{
 
     // --- MODIFICATION ICI ---
     // Le bloc d'initialisation a été supprimé.
-    // {
-    //    originX = getX();
-    //    originY = getY();
-    // }
     // --- FIN MODIFICATION ---
 
-
-    private static final long CHANGE_INTERVAL_MS = 500; // Réduit pour plus de réactivité
-    private long elapsedSinceChange = 0;
 
     public Ghost(PacmanGame game, double x, double y, CouleurFantome couleur) {
         super(game, x, y, createSpriteFor(game, couleur));
@@ -124,7 +120,7 @@ public class Ghost extends AbstractAnimated{
         SpriteStore store = (SpriteStore) game.getSpriteStore();
         List<String> ids = IntStream.rangeClosed(1, 8)
                 .mapToObj(i -> "ghosts/" + couleur.getFolder() + "/" + i)
-                .collect(Collectors.toList());
+                .toList();
         return store.getSprite(8, ids);
     }
 
@@ -134,8 +130,10 @@ public class Ghost extends AbstractAnimated{
     }
 
     // --- NOUVELLE MÉTHODE ---
+
     /**
      * Définit la position d'origine (spawn) de ce fantôme.
+     *
      * @param x position x
      * @param y position y
      */
@@ -169,6 +167,7 @@ public class Ghost extends AbstractAnimated{
 
     /**
      * Modifie l'état actuel du fantôme et exécute la logique d'entrée.
+     *
      * @param newState Le nouvel état.
      */
     public void setState(IGhostState newState) {
@@ -181,24 +180,19 @@ public class Ghost extends AbstractAnimated{
         setY(originY);
     }
 
-    @Override
-    public void setDestroyed(boolean destroyed) {
-        this.destroyed = destroyed;
-    }
-
-    @Override
-    public boolean isDestroyed() {
-        return destroyed;
-    }
-
+    // Utiliser l'implémentation par défaut héritée pour destroyed/isDestroyed
     @Override
     public void onCreation() {
-
+        /*
+         * Méthode volontairement vide : le fantôme n'a pas d'initialisation
+         * supplémentaire par défaut en plus de celle fournie par
+         * AbstractAnimated. Les sous-classes peuvent surcharger si nécessaire.
+         */
     }
 
     @Override
     public void onSpawn() {
-        elapsedSinceChange = 0;
+        // initialisation de spawn : pas de timer local à réinitialiser
         // Appliquer l'état initial lors du spawn
         if (this.currentState != null) {
             this.currentState.onEnterState(this);
@@ -214,8 +208,6 @@ public class Ghost extends AbstractAnimated{
 
         // --- Début du code de déplacement existant ---
         int spriteSize = game.getSpriteStore().getSpriteSize();
-
-        elapsedSinceChange += delta;
 
         // Aligner le fantôme sur la grille s'il n'est pas déjà aligné
         if (!isMovingToTarget) {
@@ -302,10 +294,20 @@ public class Ghost extends AbstractAnimated{
         int nextCellY = currentCellY;
 
         switch (direction) {
-            case 1: nextCellY--; break; // Haut
-            case 2: nextCellY++; break; // Bas
-            case 3: nextCellX--; break; // Gauche
-            case 4: nextCellX++; break; // Droite
+            case 1:
+                nextCellY--;
+                break; // Haut
+            case 2:
+                nextCellY++;
+                break; // Bas
+            case 3:
+                nextCellX--;
+                break; // Gauche
+            case 4:
+                nextCellX++;
+                break; // Droite
+            default:
+                break;
         }
 
         // Vérifier les limites
@@ -333,97 +335,33 @@ public class Ghost extends AbstractAnimated{
 
         switch (direction) {
             case 1: // Haut
-                targetX = currentCellX * spriteSize;
-                targetY = (currentCellY - 1) * spriteSize;
+                targetX = currentCellX * (double) spriteSize;
+                targetY = (currentCellY - 1) * (double) spriteSize;
                 super.setHorizontalSpeed(0);
                 super.setVerticalSpeed(-speed);
                 break;
             case 2: // Bas
-                targetX = currentCellX * spriteSize;
-                targetY = (currentCellY + 1) * spriteSize;
+                targetX = currentCellX * (double) spriteSize;
+                targetY = (currentCellY + 1) * (double) spriteSize;
                 super.setHorizontalSpeed(0);
                 super.setVerticalSpeed(speed);
                 break;
             case 3: // Gauche
-                targetX = (currentCellX - 1) * spriteSize;
-                targetY = currentCellY * spriteSize;
+                targetX = (currentCellX - 1) * (double) spriteSize;
+                targetY = currentCellY * (double) spriteSize;
                 super.setHorizontalSpeed(-speed);
                 super.setVerticalSpeed(0);
                 break;
             case 4: // Droite
-                targetX = (currentCellX + 1) * spriteSize;
-                targetY = currentCellY * spriteSize;
+                targetX = (currentCellX + 1) * (double) spriteSize;
+                targetY = currentCellY * (double) spriteSize;
                 super.setHorizontalSpeed(speed);
                 super.setVerticalSpeed(0);
                 break;
-        }
-    }
-
-    /**
-     * Choisit une direction aléatoire valide quand le fantôme est bloqué.
-     */
-    private void chooseValidRandomDirection(int spriteSize) {
-        List<Integer> validDirections = new java.util.ArrayList<>();
-        for (int dir = 1; dir <= 4; dir++) {
-            if (canMove(dir, spriteSize)) {
-                validDirections.add(dir);
-            }
-        }
-
-        if (!validDirections.isEmpty()) {
-            int randomDir = validDirections.get(PacmanGame.RANDOM.nextInt(validDirections.size()));
-            desiredDirection = randomDir;
-            currentDirection = randomDir;
-            startMovingInDirection(randomDir, spriteSize);
-        } else {
-            // Aucune direction valide : rester sur place
-            currentDirection = 0;
-            desiredDirection = 0;
-            super.setHorizontalSpeed(0);
-            super.setVerticalSpeed(0);
-        }
-    }
-
-    @Override
-    public void onCollisionWith(IAnimated other) {
-        other.onCollisionWithGhost(this);
-    }
-
-    @Override
-    public void onCollisionWithPacMan(PacMan pacMan) {
-        // La logique est déléguée à l'état actuel
-        if (currentState != null) {
-            currentState.onCollisionWithPacMan(this, pacMan);
-        }
-    }
-
-    @Override
-    public void onCollisionWithGhost(Ghost ghost) {
-
-    }
-
-    @Override
-    public void onCollisionWithPacGum(PacGum pacGum) {
-
-    }
-
-    // NOUVELLE MÉTHODE REQUISE PAR L'INTERFACE
-    @Override
-    public void onCollisionWithMegaPacGum(MegaPacGum megaPacGum) {
-        // Le fantôme ne fait rien s'il touche une méga-gomme
-    }
-
-
-    private void chooseRandomDirection() {
-        boolean horizontal = PacmanGame.RANDOM.nextBoolean();
-        double speed = PacmanGame.DEFAULT_SPEED * 0.8;
-        int sign = PacmanGame.RANDOM.nextBoolean() ? 1 : -1;
-        if (horizontal) {
-            setHorizontalSpeed(sign * speed);
-            setVerticalSpeed(0);
-        } else {
-            setVerticalSpeed(sign * speed);
-            setHorizontalSpeed(0);
+            default:
+                // Direction inconnue : annuler le mouvement
+                isMovingToTarget = false;
+                break;
         }
     }
 
@@ -478,12 +416,79 @@ public class Ghost extends AbstractAnimated{
      */
     private int getOppositeDirection(int direction) {
         switch (direction) {
-            case 1: return 2; // Haut -> Bas
-            case 2: return 1; // Bas -> Haut
-            case 3: return 4; // Gauche -> Droite
-            case 4: return 3; // Droite -> Gauche
-            default: return 0;
+            case 1:
+                return 2; // Haut -> Bas
+            case 2:
+                return 1; // Bas -> Haut
+            case 3:
+                return 4; // Gauche -> Droite
+            case 4:
+                return 3; // Droite -> Gauche
+            default:
+                return 0;
         }
     }
 
+    @Override
+    public void onCollisionWith(IAnimated other) {
+        other.onCollisionWithGhost(this);
+    }
+
+    @Override
+    public void onCollisionWithPacMan(PacMan pacMan) {
+        // La logique est déléguée à l'état actuel
+        if (currentState != null) {
+            currentState.onCollisionWithPacMan(this, pacMan);
+        }
+    }
+
+    @Override
+    public void onCollisionWithGhost(Ghost ghost) {
+        /*
+         * Méthode volontairement vide : aucun comportement défini lorsqu'un
+         * fantôme entre en collision avec un autre fantôme. La gestion des
+         * interactions entre fantômes (si nécessaire) doit être implémentée
+         * via un état ou une logique spécifique ailleurs.
+         */
+    }
+
+    @Override
+    public void onCollisionWithPacGum(PacGum pacGum) {
+        /*
+         * Les fantômes ne consomment pas les pac-gums : aucune action requise
+         * lors de cette collision.
+         */
+    }
+
+    // NOUVELLE MÉTHODE REQUISE PAR L'INTERFACE
+    @Override
+    public void onCollisionWithMegaPacGum(MegaPacGum megaPacGum) {
+        /*
+         * Le fantôme ne fait rien s'il touche une méga-gomme.
+         */
+    }
+
+
+    private void chooseRandomDirection() {
+        boolean horizontal = PacmanGame.RANDOM.nextBoolean();
+        double speed = PacmanGame.DEFAULT_SPEED * 0.8;
+        int sign = PacmanGame.RANDOM.nextBoolean() ? 1 : -1;
+        if (horizontal) {
+            setHorizontalSpeed(sign * speed);
+            setVerticalSpeed(0);
+        } else {
+            setVerticalSpeed(sign * speed);
+            setHorizontalSpeed(0);
+        }
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        return super.equals(obj);
+    }
+
+    @Override
+    public int hashCode() {
+        return super.hashCode();
+    }
 }

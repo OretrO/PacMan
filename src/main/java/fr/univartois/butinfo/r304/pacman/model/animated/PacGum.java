@@ -12,7 +12,10 @@ public class PacGum extends AbstractAnimated {
 
     @Override
     public void onCreation() {
-        // Par défaut, ne fait rien
+        /*
+         * Méthode volontairement vide : les pac-gommes n'ont pas d'initialisation
+         * spécifique lors de leur création. Le comportement par défaut est suffisant.
+         */
     }
 
     @Override
@@ -22,29 +25,41 @@ public class PacGum extends AbstractAnimated {
 
     @Override
     public void onDespawn() {
-        // Par défaut, ne fait rien
+        /*
+         * Méthode volontairement vide : une pac-gum ne possède pas de ressource
+         * particulière à libérer lors du retrait de l'affichage.
+         */
     }
 
     @Override
     public void onCollisionWithPacMan(PacMan pacMan) {
-        // La collision est déjà gérée par PacMan.onCollisionWithPacGum()
-        // grâce au double dispatch
+        /*
+         * Pas d'implémentation ici : la logique est gérée par
+         * PacMan.onCollisionWithPacGum(...) via le double dispatch.
+         */
     }
 
     @Override
     public void onCollisionWithGhost(Ghost ghost) {
-        // Le fantôme ne mange pas la gomme
+        /*
+         * Les fantômes ne mangent pas les pac-gommes : aucune action requise.
+         */
     }
 
     @Override
     public void onCollisionWithPacGum(PacGum pacGum) {
-        // Ne fait rien
+        /*
+         * Aucune logique lorsque deux pac-gommes se rencontrent.
+         */
     }
 
     // NOUVELLE MÉTHODE REQUISE PAR L'INTERFACE
     @Override
     public void onCollisionWithMegaPacGum(MegaPacGum megaPacGum) {
-        // Une gomme ne fait rien si elle touche une méga-gomme
+        /*
+         * Une pac-gum n'a pas de comportement particulier lorsqu'elle entre
+         * en collision avec une méga-pac-gum.
+         */
     }
 
 }
