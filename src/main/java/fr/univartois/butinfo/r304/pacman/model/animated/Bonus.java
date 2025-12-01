@@ -11,12 +11,6 @@ import fr.univartois.butinfo.r304.pacman.view.Sprite;
 public abstract class Bonus extends AbstractAnimated {
 
     /**
-     * Durée par défaut d'un bonus (en millisecondes).
-     * Durée de l'EFFET du bonus (pas sa durée de vie sur la carte).
-     */
-    protected static final long DEFAULT_DURATION = 5000; // 5 secondes
-
-    /**
      * Crée un nouveau bonus.
      *
      * @param game Le jeu dans lequel le bonus évolue.
@@ -24,13 +18,16 @@ public abstract class Bonus extends AbstractAnimated {
      * @param yPosition La position initiale en Y.
      * @param sprite L'image représentant le bonus.
      */
-    public Bonus(PacmanGame game, double xPosition, double yPosition, Sprite sprite) {
+    protected Bonus(PacmanGame game, double xPosition, double yPosition, Sprite sprite) {
         super(game, xPosition, yPosition, sprite);
     }
 
     @Override
     public void onCreation() {
-        // Par défaut, ne fait rien
+        /*
+         * Méthode volontairement vide : les bonus n'ont pas d'initialisation
+         * spécifique lors de leur création. Le comportement par défaut est suffisant.
+         */
     }
 
     @Override
@@ -49,27 +46,42 @@ public abstract class Bonus extends AbstractAnimated {
 
     @Override
     public void onCollisionWithGhost(Ghost ghost) {
-        // Les fantômes ne récupèrent pas les bonus
+        /*
+         * Les fantômes ne récupèrent pas les bonus : aucune action n'est
+         * nécessaire lors d'une collision avec un fantôme.
+         */
     }
 
     @Override
     public void onCollisionWithPacGum(PacGum pacGum) {
-        // Ne fait rien
+        /*
+         * Un bonus n'a pas de comportement particulier lorsqu'il entre
+         * en collision avec une pac-gomme.
+         */
     }
 
     @Override
     public void onCollisionWithMegaPacGum(MegaPacGum megaPacGum) {
-        // Ne fait rien
+        /*
+         * Un bonus n'a pas de comportement particulier lorsqu'il entre
+         * en collision avec une méga-pac-gomme.
+         */
     }
 
     @Override
     public void onCollisionWithBonus(Bonus bonus) {
-        // Un bonus ne fait rien s'il touche un autre bonus
+        /*
+         * Un bonus ne fait rien s'il touche un autre bonus : ils se
+         * traversent sans interaction de jeu particulière.
+         */
     }
 
     @Override
     public void onDespawn() {
-        // Nettoyage si nécessaire
+        /*
+         * Méthode volontairement vide : les bonus n'ont pas de ressources
+         * particulières à libérer lors du retrait de l'affichage.
+         */
     }
 
     /**
@@ -89,4 +101,3 @@ public abstract class Bonus extends AbstractAnimated {
         applyEffect(pacMan);
     }
 }
-
