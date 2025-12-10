@@ -7,6 +7,7 @@ plugins {
     id 'application'
     id 'java'
     id 'org.openjfx.javafxplugin' version '0.1.0'
+    id 'idea'
 }
 
 // La version du langage Java utilisée dans le projet.
@@ -29,7 +30,9 @@ dependencies {
 
 // Le nom de la classe contenant la méthode "main".
 application {
-    mainClass = 'fr.univartois.butinfo.r304.pacman.PacmanApplication'
+    mainModule = 'fr.univartois.butinfo.r304.pacman'
+    mainClass = 'fr.univartois.butinfo.r304.pacman.Pacman'
+
 }
 
 // La version de JavaFX utilisée dans le projet, et les composants requis.
@@ -37,3 +40,19 @@ javafx {
     version = '21.0.1'
     modules = ['javafx.controls', 'javafx.fxml']
 }
+
+idea {
+    module {
+        iml {
+            withXml { provider ->
+                def root = provider.asNode()
+                root.component.findAll { node -> node.name() == 'orderEntry' }
+                        .findAll { entry -> entry.@type == 'library' }
+                        .each { entry -> entry.@module = 'true' }
+            }
+        }
+    }
+}
+
+
+
