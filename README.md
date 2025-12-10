@@ -961,9 +961,9 @@ end
 
 | Fonctionnalité                         | Patron de Conception ? | Terminée ? | Auteur(s) |
 |----------------------------------------|------------------------|------------|-----------|
-| Correction des avertissements          |                        |            |           |
-| Correction des défauts sur *SonarQube* |                        |            |           |
-| Rangement des classes en paquetages    |                        |            |           |
-| Modularisation du projet               |                        |            |           |
+| Correction des avertissements          |                        | x          | Nathan    |
+| Correction des défauts sur *SonarQube* |                        | x          | Nathan    |
+| Rangement des classes en paquetages    |                        | x          | Tristan   |
+| Modularisation du projet               |                        | x          | Nathan    |
 | Diagrammes de classes et de séquence   |                        | x          | Tristan   |
 
