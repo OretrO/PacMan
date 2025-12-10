@@ -1,6 +1,5 @@
 /**
  * Ce logiciel est distribué à des fins éducatives.
- *
  * Il est fourni "tel quel", sans garantie d'aucune sorte, explicite
  * ou implicite, notamment sans garantie de qualité marchande, d'adéquation
  * à un usage particulier et d'absence de contrefaçon.
@@ -9,7 +8,6 @@
  * soit dans le cadre d'un contrat, d'un délit ou autre, en provenance de,
  * consécutif à ou en relation avec le logiciel ou son utilisation, ou avec
  * d'autres éléments du logiciel.
- *
  * (c) 2022-2025 Romain Wallon - Université d'Artois.
  * Tous droits réservés.
  */
@@ -30,7 +28,7 @@ import javafx.scene.image.Image;
  * créer des instances de {@link Sprite}, tout en réutilisant celles qui peuvent
  * l'être lorsqu'elles ont déjà été chargée (en particulier, les instances ne
  * correspondant pas à des animations).
- *
+     *
  * @author Romain Wallon
  *
  * @version 0.1.0
@@ -38,10 +36,24 @@ import javafx.scene.image.Image;
 public final class SpriteStore implements ISpriteStore {
 
     /**
+     * L'unique instance de SpriteStore (patron Singleton).
+     */
+    private  static final SpriteStore instance = new SpriteStore();
+
+    /**
+     * Constructeur par défaut.
+     */
+    private SpriteStore() {}
+    public static SpriteStore getInstance() {
+        return instance;
+    }
+
+
+    /**
      * La Map permettant de conserver en cache les différentes instances de {@link Sprite}
      * déjà chargées.
      */
-    private final Map<String, Sprite> spriteCache = new HashMap<>();
+     private final Map<String, Sprite> spriteCache = new HashMap<>();
 
     /*
      * (non-Javadoc)
@@ -89,6 +101,7 @@ public final class SpriteStore implements ISpriteStore {
     private Image loadImage(String name) {
         try {
             URL urlImage = getClass().getResource("sprites/" + name + ".png");
+            assert urlImage != null;
             return new Image(urlImage.toExternalForm(), getSpriteSize(), getSpriteSize(), true, true);
 
         } catch (NullPointerException | IllegalArgumentException e) {
