@@ -30,6 +30,7 @@ dependencies {
 
 // Le nom de la classe contenant la méthode "main".
 application {
+    mainModule = 'fr.univartois.butinfo.r304.pacman'
     mainClass = 'fr.univartois.butinfo.r304.pacman.PacmanApplication'
 }
 
@@ -40,7 +41,7 @@ javafx {
 }
 sonar {
     properties {
-        property 'sonar.projectKey', '<nom-unique-du-projet>'
+        property 'sonar.projectKey', 'PacManMTN'
         property 'sonar.host.url', 'https://sonarqube.univ-artois.fr'
     }
 }
