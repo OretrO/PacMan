@@ -36,17 +36,27 @@ public class MegaPacGum extends AbstractAnimated {
 
     @Override
     public void onCollisionWithGhost(Ghost ghost) {
-        // Les fantômes ne mangent pas les méga-gommes
+        /*
+         * Les fantômes ne mangent pas les méga-gommes. Aucun traitement
+         * nécessaire lorsque l'objet collisionné est un fantôme.
+         */
     }
 
     @Override
     public void onCollisionWithPacGum(PacGum pacGum) {
-        // Ne fait rien
+        /*
+         * Aucune action lorsque deux gommes se rencontrent : elles sont
+         * des éléments statiques du plateau et la logique de consommation
+         * est gérée par PacMan.
+         */
     }
 
     // Vous devez aussi implémenter la nouvelle méthode de l'interface :
     @Override
     public void onCollisionWithMegaPacGum(MegaPacGum megaPacGum) {
-        // Une méga-gomme ne fait rien si elle touche une autre méga-gomme
+        /*
+         * Méthode volontairement vide : deux méga-gommes se traversent sans
+         * interaction de jeu particulière.
+         */
     }
 }

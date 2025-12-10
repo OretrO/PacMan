@@ -340,7 +340,11 @@ public abstract class AbstractAnimated implements IAnimated {
      */
     @Override
     public void onCreation() {
-        // Par défaut, cette méthode ne fait rien.
+        /*
+         * Méthode volontairement vide : certains objets animés n'ont pas besoin
+         * d'initialisation spécifique lors de la création. Les sous-classes
+         * peuvent redéfinir cette méthode si nécessaire.
+         */
     }
 
     /*
@@ -350,7 +354,11 @@ public abstract class AbstractAnimated implements IAnimated {
      */
     @Override
     public void onSpawn() {
-        // Par défaut, cette méthode ne fait rien.
+        /*
+         * Méthode volontairement vide : certains objets n'ont pas d'action
+         * à effectuer au moment de l'apparition sur la carte. Les sous-classes
+         * peuvent surcharger la méthode pour implémenter un comportement.
+         */
     }
 
     /*
@@ -389,7 +397,7 @@ public abstract class AbstractAnimated implements IAnimated {
     }
 
     /**
-     * Vérifie si la nouvelle position de l'objet est sur un mur.
+     * Vérifie si cet objet animé est sur un mur à une position donnée.
      *
      * @param x La nouvelle position en x de l'objet.
      * @param y La nouvelle position en y de l'objet.
@@ -397,27 +405,10 @@ public abstract class AbstractAnimated implements IAnimated {
      * @return Si la nouvelle position de l'objet est sur un mur.
      */
     private boolean isOnWall(int x, int y) {
-        if (game.getCellAt(x + MARGIN, y + MARGIN).getWall() != null) {
-            // Le coin supérieur gauche de l'objet a atteint un mur.
-            return true;
-        }
-
-        if (game.getCellAt(x + MARGIN, y + getHeight() - MARGIN).getWall() != null) {
-            // Le coin inférieur gauche de l'objet a atteint un mur.
-            return true;
-        }
-
-        if (game.getCellAt(x + getWidth() - MARGIN, y + MARGIN).getWall() != null) {
-            // Le coin supérieur droit de l'objet a atteint un mur.
-            return true;
-        }
-
-        if (game.getCellAt(x + getWidth() - MARGIN, y + getHeight() - MARGIN).getWall() != null) {
-            // Le coin inférieur droit de l'objet a atteint un mur.
-            return true;
-        }
-
-        return false;
+        return game.getCellAt(x + MARGIN, y + MARGIN).getWall() != null ||
+               game.getCellAt(x + MARGIN, y + getHeight() - MARGIN).getWall() != null ||
+               game.getCellAt(x + getWidth() - MARGIN, y + MARGIN).getWall() != null ||
+               game.getCellAt(x + getWidth() - MARGIN, y + getHeight() - MARGIN).getWall() != null;
     }
 
     /*
@@ -447,7 +438,11 @@ public abstract class AbstractAnimated implements IAnimated {
      */
     @Override
     public void onDespawn() {
-        // Par défaut, cette méthode ne fait rien.
+        /*
+         * Méthode volontairement vide : pas de ressource à libérer par défaut
+         * lors du retrait de l'affichage. Les sous-classes doivent redéfinir
+         * si un nettoyage spécifique est nécessaire.
+         */
     }
 
     /*

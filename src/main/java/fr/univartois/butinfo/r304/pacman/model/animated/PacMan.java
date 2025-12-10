@@ -4,10 +4,8 @@ import fr.univartois.butinfo.r304.pacman.model.IAnimated;
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
-import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
-import javafx.scene.image.Image;
 
 /**
  * La classe Pacman représente le joueur contrôlé dans le jeu.
@@ -140,13 +138,11 @@ public class PacMan extends AbstractAnimated {
      * ========================== */
 
     @Override
-    public ObjectProperty<Image> imageProperty() {
-        return super.imageProperty();
-    }
-
-    @Override
     public void setDestroyed(boolean destroyed) {
-        // Pac-Man n'est pas détruit de manière classique
+        /*
+         * Pac-Man n'est pas détruit de manière classique : cette méthode
+         * est volontairement vide car la gestion des vies est différente.
+         */
     }
 
     @Override
@@ -163,7 +159,10 @@ public class PacMan extends AbstractAnimated {
 
     @Override
     public void onSpawn() {
-        // Peut être utilisé pour replacer Pac-Man au centre ou lancer une animation
+        /*
+         * Méthode volontairement vide : peut être utilisé pour replacer
+         * Pac-Man au centre ou lancer une animation si nécessaire.
+         */
     }
 
     @Override
@@ -215,12 +214,18 @@ public class PacMan extends AbstractAnimated {
 
     @Override
     public void onDespawn() {
-        // Nettoyage si Pac-Man disparaît temporairement de la carte
+        /*
+         * Méthode volontairement vide : nettoyage si Pac-Man disparaît
+         * temporairement de la carte.
+         */
     }
 
     @Override
     public void onDestruction() {
-        // Nettoyage final si Pac-Man est retiré du jeu
+        /*
+         * Méthode volontairement vide : nettoyage final si Pac-Man est
+         * retiré du jeu.
+         */
     }
 
     @Override
@@ -233,7 +238,6 @@ public class PacMan extends AbstractAnimated {
             // Si le temps d'invincibilité est écoulé, réactive les collisions normales
             if (invincibilityTimer <= 0) {
                 invincibilityTimer = 0;
-                // TODO: Réactiver les collisions normales
             }
         }
 
@@ -249,42 +253,44 @@ public class PacMan extends AbstractAnimated {
                 // Continuer dans la direction actuelle
                 startMovingInDirection(currentDirection, spriteSize);
             } else {
-                // Arrêt du mouvement
+                // Arrêt du mouvement - retourne false car Pac-Man ne peut pas bouger
                 currentDirection = 0;
                 super.setHorizontalSpeed(0);
                 super.setVerticalSpeed(0);
-                return true;
+                return false;
             }
         }
 
+        // À ce stade, isMovingToTarget est forcément true
         // Déplacement vers la cible - utiliser les vitesses actuelles (qui peuvent être modifiées par les bonus)
-        if (isMovingToTarget) {
-            double currentSpeed = Math.max(Math.abs(getHorizontalSpeed()), Math.abs(getVerticalSpeed()));
-            if (currentSpeed == 0) currentSpeed = PacmanGame.DEFAULT_SPEED; // Sécurité
-
-            double speed = currentSpeed * delta / 1000.0;
-            double dx = targetX - xPosition.get();
-            double dy = targetY - yPosition.get();
-            double distance = Math.sqrt(dx * dx + dy * dy);
-
-            if (distance <= speed) {
-                // Arrivé à la cible
-                xPosition.set(targetX);
-                yPosition.set(targetY);
-                isMovingToTarget = false;
-            } else {
-                // Continuer vers la cible
-                double ratio = speed / distance;
-                xPosition.set(xPosition.get() + dx * ratio);
-                yPosition.set(yPosition.get() + dy * ratio);
-            }
+        double currentSpeed = Math.max(Math.abs(getHorizontalSpeed()), Math.abs(getVerticalSpeed()));
+        if (currentSpeed == 0) {
+            currentSpeed = PacmanGame.DEFAULT_SPEED; // Sécurité
         }
 
+        double speed = currentSpeed * delta / 1000.0;
+        double dx = targetX - xPosition.get();
+        double dy = targetY - yPosition.get();
+        double distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance <= speed) {
+            // Arrivé à la cible
+            xPosition.set(targetX);
+            yPosition.set(targetY);
+            isMovingToTarget = false;
+        } else {
+            // Continuer vers la cible
+            double ratio = speed / distance;
+            xPosition.set(xPosition.get() + dx * ratio);
+            yPosition.set(yPosition.get() + dy * ratio);
+        }
         return true;
     }
 
+
     /**
      * Aligne Pac-Man sur la grille.
+     * @param spriteSize La taille d'un sprite.
      */
     private void alignToGrid(int spriteSize) {
         int gridX = (int) Math.round(xPosition.get() / spriteSize) * spriteSize;
@@ -297,6 +303,9 @@ public class PacMan extends AbstractAnimated {
 
     /**
      * Vérifie si Pac-Man peut se déplacer dans une direction donnée.
+     * @param direction La direction (1=haut, 2=bas, 3=gauche, 4=droite).
+     * @param spriteSize La taille d'un sprite.
+     * @return true si le déplacement est possible, false sinon.
      */
     private boolean canMove(int direction, int spriteSize) {
         int currentCellX = (int) (xPosition.get() / spriteSize);
@@ -306,10 +315,20 @@ public class PacMan extends AbstractAnimated {
         int nextCellY = currentCellY;
 
         switch (direction) {
-            case 1: nextCellY--; break; // Haut
-            case 2: nextCellY++; break; // Bas
-            case 3: nextCellX--; break; // Gauche
-            case 4: nextCellX++; break; // Droite
+            case 1:
+                nextCellY--;
+                break; // Haut
+            case 2:
+                nextCellY++;
+                break; // Bas
+            case 3:
+                nextCellX--;
+                break; // Gauche
+            case 4:
+                nextCellX++;
+                break; // Droite
+            default:
+                return false; // Direction invalide
         }
 
         // Vérifier les limites
@@ -325,6 +344,8 @@ public class PacMan extends AbstractAnimated {
 
     /**
      * Démarre le déplacement dans une direction donnée.
+     * @param direction La direction (1=haut, 2=bas, 3=gauche, 4=droite).
+     * @param spriteSize La taille d'un sprite.
      */
     private void startMovingInDirection(int direction, int spriteSize) {
         isMovingToTarget = true;
@@ -334,33 +355,72 @@ public class PacMan extends AbstractAnimated {
 
         // Obtenir la vitesse actuelle ou utiliser la vitesse par défaut
         double currentSpeed = Math.max(Math.abs(getHorizontalSpeed()), Math.abs(getVerticalSpeed()));
-        if (currentSpeed == 0) currentSpeed = PacmanGame.DEFAULT_SPEED;
+        if (currentSpeed == 0) {
+            currentSpeed = PacmanGame.DEFAULT_SPEED;
+        }
 
         switch (direction) {
             case 1: // Haut
-                targetX = currentCellX * spriteSize;
-                targetY = (currentCellY - 1) * spriteSize;
+                targetX = (double) currentCellX * spriteSize;
+                targetY = (double) (currentCellY - 1) * spriteSize;
                 super.setHorizontalSpeed(0);
                 super.setVerticalSpeed(-currentSpeed);
                 break;
             case 2: // Bas
-                targetX = currentCellX * spriteSize;
-                targetY = (currentCellY + 1) * spriteSize;
+                targetX = (double) currentCellX * spriteSize;
+                targetY = (double) (currentCellY + 1) * spriteSize;
                 super.setHorizontalSpeed(0);
                 super.setVerticalSpeed(currentSpeed);
                 break;
             case 3: // Gauche
-                targetX = (currentCellX - 1) * spriteSize;
-                targetY = currentCellY * spriteSize;
+                targetX = (double) (currentCellX - 1) * spriteSize;
+                targetY = (double) currentCellY * spriteSize;
                 super.setHorizontalSpeed(-currentSpeed);
                 super.setVerticalSpeed(0);
                 break;
             case 4: // Droite
-                targetX = (currentCellX + 1) * spriteSize;
-                targetY = currentCellY * spriteSize;
+                targetX = (double) (currentCellX + 1) * spriteSize;
+                targetY = (double) currentCellY * spriteSize;
                 super.setHorizontalSpeed(currentSpeed);
                 super.setVerticalSpeed(0);
                 break;
+            default:
+                // Direction invalide, ne rien faire
+                isMovingToTarget = false;
+                break;
         }
+    }
+    @Override
+    public int hashCode() {
+        int result = super.hashCode();
+        result = 31 * result + lives.get();
+        result = 31 * result + Long.hashCode(invincibilityTimer);
+        result = 31 * result + currentDirection;
+        result = 31 * result + desiredDirection;
+        result = 31 * result + Double.hashCode(targetX);
+        result = 31 * result + Double.hashCode(targetY);
+        result = 31 * result + Boolean.hashCode(isMovingToTarget);
+        return result;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+        if (!super.equals(obj)) {
+            return false;
+        }
+        PacMan other = (PacMan) obj;
+        return this.lives.get() == other.lives.get()
+                && this.invincibilityTimer == other.invincibilityTimer
+                && this.currentDirection == other.currentDirection
+                && this.desiredDirection == other.desiredDirection
+                && Double.compare(this.targetX, other.targetX) == 0
+                && Double.compare(this.targetY, other.targetY) == 0
+                && this.isMovingToTarget == other.isMovingToTarget;
     }
 }
