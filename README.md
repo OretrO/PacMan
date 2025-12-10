@@ -966,3 +966,4 @@ end
 | Rangement des classes en paquetages    |                        |            |           |
 | Modularisation du projet               |                        |            |           |
 | Diagrammes de classes et de séquence   |                        | x          | Tristan   |
+
